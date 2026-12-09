@@ -5,7 +5,7 @@
 
 import Foundation
 
-/// キャラの表情（全14種類）
+/// キャラの表情（全14種類。いまは nightcap・lonely の絵をかくしている → isHidden）
 enum Mood: String, CaseIterable, Identifiable, Codable {
     case happy, good, hmm, trouble, crying, angry, tired, sleepy
     case surprise, doya, nightcap, cozy, lonely, cheer
@@ -31,11 +31,27 @@ enum Mood: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// いまは絵を出さない表情（新しい絵がまだない）。えらぶ一覧・ずかんに出さず、出るときは似た顔の絵で代わりにする。
+    /// 新しい絵がそろったら、ここから外す（表情そのもの・保存したデータはそのまま）
+    var isHidden: Bool { self == .nightcap || self == .lonely }
+
+    /// えらぶ一覧・ずかんに出す表情
+    static var shown: [Mood] { allCases.filter { !$0.isHidden } }
+
+    /// 絵に使う表情（かくしている表情は似た顔で代わりにする）
+    private var imageMood: Mood {
+        switch self {
+        case .nightcap: .sleepy
+        case .lonely: .crying
+        default: self
+        }
+    }
+
     /// 大サイズ画像 720×720（ホーム・おへや・日の詳細など）
-    var largeAsset: String { "lg_\(rawValue)" }
+    var largeAsset: String { "lg_\(imageMood.rawValue)" }
 
     /// 小サイズ画像 240×240、頭と肩まで（りれき・カレンダー・きぶん選択など）
-    var smallAsset: String { "sm_\(rawValue)" }
+    var smallAsset: String { "sm_\(imageMood.rawValue)" }
 
     var lines: [String] {
         switch self {

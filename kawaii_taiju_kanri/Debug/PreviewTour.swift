@@ -63,6 +63,27 @@ enum PreviewTour {
             }
             store.settings.hideNumbers = true
             store.selectedTab = .graph
+        case "home-done", "graph", "chara", "settings", "day", "share", "record", "widget", "badges":
+            // きょうも記録した状態で、それぞれの画面を開く（画面一覧用）
+            if let last = store.latestWeight {
+                store.saveToday(weight: ((last - 0.2) * 10).rounded() / 10, tags: ["運動した"])
+            }
+            switch shot {
+            case "graph": store.selectedTab = .graph
+            case "chara": store.selectedTab = .chara
+            case "settings": store.selectedTab = .settings
+            case "day": store.detailDate = Date.today.adding(days: -3)
+            case "share": store.sharingDate = .today
+            case "record": store.editing = SheetTarget(date: .today)
+            case "widget": store.showWidgetPreview = true
+            case "badges": store.showBadges = true
+            default: break
+            }
+        case "absent":
+            store.simulateAbsent = true
+        case "onboarding":
+            store.onboarded = false
+            store.showOnboarding = true
         default:
             break
         }
@@ -117,9 +138,11 @@ enum PreviewTour {
         store.graphRange = 90
         await wait(1.7)
 
-        // キャラ：はらしたもやもや
-        store.selectedTab = .chara
-        await wait(2.6)
+        // キャラ：はらしたもやもや（キャラのタブをかくしているあいだは飛ばす）
+        if !AppTab.charaHidden {
+            store.selectedTab = .chara
+            await wait(2.6)
+        }
 
         // ロック画面・Siri
         store.showLockPreview = true

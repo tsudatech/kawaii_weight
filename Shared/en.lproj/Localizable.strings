@@ -344,7 +344,6 @@
 "スキップ" = "Skip";
 "体重の変化に合わせて、キャラの表情が変わるよ。タップするとおしゃべりするよ。" = "Buddy’s face changes with your weight. Tap Buddy to chat.";
 "毎朝ここに体重を入れて「きろくする」をおしてね。タグで、その日のことも残せるよ。" = "Each morning, enter your weight here and tap “Log it”. Tags let you note what the day was like.";
-"毎日つづけると、ここの日数がふえていくよ。" = "Log every day and this streak keeps growing.";
 "グラフ・キャラ・せっていは、ここから見られるよ。" = "Find Graph, Buddy and Settings down here.";
 "1週・1か月・3か月で、体重のうつりかわりを見られるよ。グレーの線は7日平均だよ。" = "See how your weight changes over 1 week, 1 month or 3 months. The gray line is the 7-day average.";
 "期間の平均や、いちばん軽い日・重い日がひとめでわかるよ。" = "See the average, lightest and heaviest at a glance.";
@@ -588,3 +587,13 @@
 "ロックしています" = "Taikan! is locked";
 "記録を見るには、本人か確かめてね" = "Confirm it’s you to see your logs";
 "%@で開く" = "Unlock with %@";
+"グラフ・せっていは、ここから見られるよ。" = "Find Graph and Settings down here.";
+
+/* ごほうび（メダル）の一覧・せっていのキャラの名前 */
+"閉じる" = "Close";
+"いま %d日れんぞく" = "%d-day streak now";
+"あと%1$d日で「%2$d日れんぞく」" = "%1$d more to a %2$d-day streak";
+"もらったメダル %1$d / %2$d" = "Medals: %1$d / %2$d";
+"ごほうびのメダルを見る" = "Shows your reward medals";
+"毎日つづけると、ここの日数がふえていくよ。押すと、もらったメダルが見られるよ。" = "Log every day and this streak keeps growing. Tap it to see your medals.";
+"オンにすると、ホームの体重入力に「よそう」が出るよ。あたるとポイントがたまるよ" = "Turn it on to see “Guess” on Home before you log. Guess right to earn points.";

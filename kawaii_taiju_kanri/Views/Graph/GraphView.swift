@@ -17,6 +17,7 @@ struct GraphView: View {
             statsGrid
             BMICard().padding(.top, 14)
             CalendarCard().padding(.top, 14)
+            BadgeCard().padding(.top, 14)
         }
     }
 

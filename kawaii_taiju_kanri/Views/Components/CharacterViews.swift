@@ -106,9 +106,12 @@ private struct Breathe: ViewModifier {
     @State private var on = false
 
     func body(content: Content) -> some View {
+        // くり返しのアニメーションは、ゆらす動きだけにかける。中身ごとかけると、表情の絵を差しかえたときに
+        // 前の絵とのクロスフェードまでくり返しになり、2つの顔がずっと重なって見える
         content
-            .scaleEffect(x: on && active ? 1.02 : 1, y: on && active ? 0.98 : 1, anchor: UnitPoint(x: 0.5, y: 0.9))
-            .animation(active ? .easeInOut(duration: 1.6).repeatForever(autoreverses: true) : .default, value: on)
+            .animation(active ? .easeInOut(duration: 1.6).repeatForever(autoreverses: true) : .default) {
+                $0.scaleEffect(x: on && active ? 1.02 : 1, y: on && active ? 0.98 : 1, anchor: UnitPoint(x: 0.5, y: 0.9))
+            }
             .onAppear { on = true }
     }
 }

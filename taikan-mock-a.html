@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>たいかん！ モック（きろく B ＋ ふりかえり A）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F0EA; --paper:#FFFBF7; --card:#FFFFFF; --line:#EFE4DB;
+  --ink:#4A3128; --ink2:#8A7268; --ink3:#B9A79E;
+  --pink:#F6D5CF; --pink2:#FCEDE9; --coral:#E8776B; --mint:#5FAE92; --mint2:#E4F3ED; --sky:#E6F1F4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Zen Maru Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:48px;padding:40px 24px}
+.num{font-family:"Baloo 2","Zen Maru Gothic",sans-serif}
+.up{color:var(--coral)} .dn{color:var(--mint)}
+
+/* side notes */
+.side{max-width:340px;padding-top:20px}
+.side h1{font-size:24px;font-weight:900;line-height:1.4}
+.side p{font-size:13.5px;color:var(--ink2);margin-top:10px}
+.side ol{font-size:13px;color:var(--ink2);margin:14px 0 0 18px;display:grid;gap:6px}
+.side b{color:var(--ink)}
+.side .reset{margin-top:18px;display:inline-block;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px;cursor:pointer}
+
+/* phone */
+.phone{width:375px;height:780px;background:var(--paper);border-radius:46px;border:1px solid #E2D4C9;box-shadow:0 18px 50px rgba(74,49,40,.13);position:relative;overflow:hidden;flex-shrink:0;user-select:none;-webkit-user-select:none}
+.sb{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font-size:14px;font-weight:700;z-index:30;background:var(--paper)}
+.sb i{font-style:normal;font-size:10px;letter-spacing:2px}
+.screen{position:absolute;top:48px;left:0;right:0;bottom:76px;overflow-y:auto;padding:4px 18px 24px;scrollbar-width:none;display:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:block}
+.screen.push{bottom:0;z-index:20;background:var(--paper);animation:pushin .22s ease-out}
+@keyframes pushin{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+.screen.flex{flex-direction:column}
+.screen.flex.on{display:flex}
+
+.hd{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 2px 14px}
+.hd small{display:block;font-size:11px;color:var(--ink2)}
+.hd h5{font-size:24px;font-weight:900;letter-spacing:.06em;line-height:1.2}
+.chip{font-size:11px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:700;color:var(--coral)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 15px;margin-bottom:10px}
+.lbl{font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;justify-content:space-between;align-items:center}
+.lbl span{font-weight:500;color:var(--ink3)}
+
+.seg{display:flex;background:#F1E8E1;border-radius:13px;padding:3px;margin-bottom:12px}
+.seg div{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:10px;color:var(--ink2);font-weight:700;cursor:pointer}
+.seg div.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+.per{display:flex;gap:4px}
+.per b{font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-weight:700;color:var(--ink2);cursor:pointer;background:#fff}
+.per b.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.mini div{background:#fff;border:1px solid var(--line);border-radius:15px;padding:8px 11px}
+.mini small{display:block;font-size:10px;color:var(--ink2)}
+.mini b{font-size:18px;font-weight:800;font-family:"Baloo 2"}
+.mini b i{font-style:normal;font-size:10.5px;color:var(--ink2);margin-left:1px}
+
+.chartwrap{position:relative}
+.chart{width:100%;display:block;touch-action:none;cursor:crosshair}
+.chart text{font-family:"Baloo 2",sans-serif;font-size:9px;fill:#B9A79E}
+.tip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:#fff;border-radius:12px;padding:5px 10px;font-size:10.5px;white-space:nowrap;pointer-events:auto;display:none;cursor:pointer;line-height:1.35;text-align:center}
+.tip b{font-family:"Baloo 2";font-size:14px}
+.tip u{text-decoration:none;color:#F6D5CF;font-weight:700}
+.tip::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:none;border-top-color:var(--ink)}
+.legend{display:flex;gap:12px;font-size:10px;color:var(--ink2);margin-top:4px}
+.legend span::before{content:"";display:inline-block;width:12px;height:2.5px;border-radius:2px;margin-right:4px;vertical-align:2px;background:var(--c)}
+.hint{text-align:center;font-size:10.5px;color:var(--ink3);margin-top:2px}
+
+.watch{background:var(--sky);border:none;cursor:pointer}
+.bar{height:7px;background:#fff;border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7FBFA8,#A8D5C4);border-radius:99px}
+.gbar{height:10px;background:#F3EAE3;border-radius:99px;margin:10px 0 4px;position:relative}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#F6C3BD,#E8776B)}
+.ends{display:flex;justify-content:space-between;font-size:10px;color:var(--ink2)}
+.bmi{height:8px;border-radius:99px;background:linear-gradient(90deg,#A8D5E2 0 18%,#9CD3BF 18% 52%,#F2D48A 52% 72%,#EE9E95 72%);margin:8px 0 2px;position:relative}
+.bmi i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);margin-left:-2px}
+
+/* calendar */
+.calnav{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font-size:14px;font-weight:900}
+.calnav span{cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:13px}
+.calnav span.dis{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal .w{font-size:9.5px;color:var(--ink3);padding-bottom:2px}
+.cal .w:first-child{color:#E3A59D}.cal .w:nth-child(7){color:#8BB8C9}
+.cal .d{border-radius:10px;padding:4px 0 3px;font-size:9.5px;color:var(--ink2);line-height:1.25;border:1.5px solid transparent;min-height:44px;background:#fff}
+.cal .d.has{cursor:pointer}
+.cal .d.no{background:transparent;color:var(--ink3)}
+.cal .d b{display:block;font-family:"Baloo 2";font-size:11px;color:var(--ink);font-weight:700}
+.cal .d .p{display:inline-block;width:5px;height:5px;border-radius:50%}
+.cal .d.today{border-color:var(--ink)}
+.cal .d.sel{background:var(--pink);border-color:var(--pink)}
+.cal .d.future{opacity:.35}
+.calleg{display:flex;gap:12px;font-size:10px;color:var(--ink2);justify-content:center;margin-top:8px}
+.calleg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px}
+.preview{display:flex;align-items:center;gap:10px;cursor:pointer}
+.preview .t{flex:1}
+.tagc{display:inline-block;font-size:10px;background:var(--pink);border-radius:99px;padding:0 8px;margin-left:4px;color:var(--ink);font-weight:700}
+
+/* record */
+.wt{font-size:58px;font-weight:800;line-height:1;text-align:center;font-family:"Baloo 2"}
+.wt small{font-size:15px;font-weight:600;color:var(--ink2);margin-left:4px;font-family:"Zen Maru Gothic"}
+.diff{text-align:center;font-size:12px;color:var(--ink2);margin-top:6px}
+.diff b{font-family:"Baloo 2";font-size:14px}
+.ruler{position:relative;height:74px;margin-top:14px}
+.ruler .track{height:100%;overflow-x:scroll;scrollbar-width:none;cursor:grab}
+.ruler .track::-webkit-scrollbar{display:none}
+.ruler .inner{position:relative;height:100%}
+.ruler .tick{position:absolute;bottom:22px;width:1.5px;background:#D9CBC1;border-radius:2px}
+.ruler .lab{position:absolute;bottom:0;font-size:10px;color:var(--ink3);transform:translateX(-50%);font-family:"Baloo 2"}
+.ruler .needle{position:absolute;left:50%;top:4px;bottom:18px;width:3px;margin-left:-1.5px;background:var(--coral);border-radius:3px;pointer-events:none}
+.ruler::before,.ruler::after{content:"";position:absolute;top:0;bottom:0;width:40px;z-index:2;pointer-events:none}
+.ruler::before{left:0;background:linear-gradient(90deg,#fff,rgba(255,255,255,0))}
+.ruler::after{right:0;background:linear-gradient(-90deg,#fff,rgba(255,255,255,0))}
+.addrow{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--ink2);border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;background:#fff;cursor:pointer}
+.addrow b{color:var(--ink)}
+.btn{background:var(--ink);color:#fff;border-radius:99px;text-align:center;padding:15px;font-weight:900;font-size:14.5px;letter-spacing:.2em;box-shadow:0 4px 0 #2e1d17;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2e1d17}
+.btn.light{background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--line);letter-spacing:.05em;font-size:12.5px;padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:#fff;color:var(--ink2);cursor:pointer}
+.chips span.on{background:var(--pink);border-color:var(--pink);color:var(--ink);font-weight:700}
+.react{display:flex;align-items:center;gap:8px;background:var(--pink2);border-radius:16px;padding:8px 12px 8px 8px;text-align:left}
+.react svg{width:36px;height:36px;flex-shrink:0}
+.react p{font-size:12.5px;font-weight:700}
+
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(74,49,40,.35);z-index:40;display:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:26px 26px 0 0;padding:10px 18px 30px;z-index:41;transform:translateY(100%);transition:transform .25s ease}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:99px;background:#DDD0C6;margin:0 auto 12px}
+.memo{width:100%;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12px;font-family:inherit;color:var(--ink);background:#fff;outline:none}
+.sect{font-size:11px;color:var(--ink2);font-weight:700;margin:10px 4px 6px}
+
+/* detail */
+.back{display:flex;justify-content:space-between;font-size:13px;color:var(--coral);margin:6px 2px 12px;font-weight:700}
+.back span{cursor:pointer}
+.dhead{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.dhead svg{width:46px;height:46px}
+
+/* settings */
+.grp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 13px;margin-bottom:6px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:11px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.row:last-child{border-bottom:none}
+.row span{color:var(--ink2);font-size:11.5px}
+.tog{width:36px;height:21px;border-radius:99px;background:#E8DFD8;position:relative;flex-shrink:0;cursor:pointer}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:left .15s}
+.tog.on{background:var(--mint)}
+.tog.on::after{left:17px}
+
+/* tabbar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:76px;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;background:var(--paper);z-index:10}
+.tb{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--ink3);gap:2px;width:80px;cursor:pointer;position:relative}
+.tb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb.on{color:var(--ink);font-weight:700}
+.tb .dot{position:absolute;top:-1px;right:24px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+
+@media (max-width:820px){body{flex-direction:column;align-items:center}.side{max-width:375px;padding-top:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-rec" viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-look" viewBox="0 0 24 24"><path d="M4 19h16M5 15l4-5 4 3 6-7"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+  <symbol id="ham" viewBox="0 0 100 100">
+    <circle cx="27" cy="27" r="12" fill="#fff" stroke="#5A3A2E" stroke-width="3"/><circle cx="73" cy="27" r="12" fill="#fff" stroke="#5A3A2E" stroke-width="3"/>
+    <circle cx="27" cy="27" r="6" fill="#F6C3BD"/><circle cx="73" cy="27" r="6" fill="#F6C3BD"/>
+    <ellipse cx="50" cy="57" rx="38" ry="33" fill="#fff" stroke="#5A3A2E" stroke-width="3"/>
+    <ellipse cx="38" cy="54" rx="3.6" ry="4.4" fill="#3B2B25"/><ellipse cx="62" cy="54" rx="3.6" ry="4.4" fill="#3B2B25"/>
+    <ellipse cx="28" cy="65" rx="7" ry="4.5" fill="#F6B3AD"/><ellipse cx="72" cy="65" rx="7" ry="4.5" fill="#F6B3AD"/>
+    <path d="M45 64 q5 -3 10 0" fill="none" stroke="#5A3A2E" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="hamhappy" viewBox="0 0 100 100">
+    <circle cx="27" cy="27" r="12" fill="#fff" stroke="#5A3A2E" stroke-width="3"/><circle cx="73" cy="27" r="12" fill="#fff" stroke="#5A3A2E" stroke-width="3"/>
+    <circle cx="27" cy="27" r="6" fill="#F6C3BD"/><circle cx="73" cy="27" r="6" fill="#F6C3BD"/>
+    <ellipse cx="50" cy="57" rx="38" ry="33" fill="#fff" stroke="#5A3A2E" stroke-width="3"/>
+    <path d="M33 55 q5 -6 10 0 M57 55 q5 -6 10 0" fill="none" stroke="#3B2B25" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="28" cy="65" rx="7" ry="4.5" fill="#F6B3AD"/><ellipse cx="72" cy="65" rx="7" ry="4.5" fill="#F6B3AD"/>
+    <path d="M44 62 q6 7 12 0" fill="#F08F86" stroke="#5A3A2E" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+</defs></svg>
+
+<div class="phone" id="phone">
+  <div class="sb"><span>9:41</span><i>●●● ◒ ▮</i></div>
+
+  <!-- ===== きろく ===== -->
+  <div class="screen flex" id="s-rec">
+    <div class="hd"><div><small id="today-lbl"></small><h5>きろく</h5></div><div class="chip" id="streak"></div></div>
+    <div id="rec-before" style="display:flex;flex-direction:column;flex:1">
+      <div style="flex:.7"></div>
+      <div class="card" style="padding:24px 0 14px">
+        <div class="lbl" style="padding:0 16px">きょうの体重<span>まだ記録してないよ</span></div>
+        <div class="wt" id="rec-val" style="margin-top:14px"></div>
+        <div class="diff" id="rec-diff"></div>
+        <div class="ruler"><div class="track" id="ruler"><div class="inner" id="ruler-in"></div></div><div class="needle"></div></div>
+      </div>
+      <div class="addrow" id="open-sheet"><span><b>＋ メモ・タグ</b>　<span id="tag-sum">飲み会・運動した など</span></span><span>›</span></div>
+      <div class="btn" id="do-rec">きろくする</div>
+      <div style="flex:1"></div>
+    </div>
+    <div id="rec-after" style="display:none;flex-direction:column;flex:1">
+      <div style="flex:.4"></div>
+      <div class="card" style="text-align:center;padding:22px 16px 16px">
+        <div class="lbl" style="justify-content:center">きょうの体重</div>
+        <div class="wt" id="aft-val" style="margin:8px 0 4px"></div>
+        <div style="font-size:12px;color:var(--ink2)" id="aft-diff"></div>
+        <div class="chips" id="aft-tags" style="justify-content:center;margin:10px 0 0"></div>
+        <div class="react" style="margin-top:14px"><svg><use href="#hamhappy"/></svg><p id="aft-say"></p></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <div class="btn light" style="flex:1" id="do-edit">記録を修正</div>
+        <div class="btn light" style="flex:1" id="go-look">ふりかえりを見る</div>
+      </div>
+      <div style="text-align:center;font-size:11.5px;color:var(--ink2)">🍰 あしたは ごほうびの日にする ›</div>
+      <div style="flex:1"></div>
+    </div>
+  </div>
+
+  <!-- ===== ふりかえり ===== -->
+  <div class="screen" id="s-look">
+    <div class="hd"><div><small>からだのうつりかわり</small><h5>ふりかえり</h5></div></div>
+    <div class="seg" id="seg"><div data-v="graph" class="on">グラフ</div><div data-v="cal">カレンダー</div></div>
+
+    <div id="v-graph">
+      <div class="mini">
+        <div><small>7日平均</small><b id="m-avg"></b></div>
+        <div><small>もくひょう</small><b id="m-goal"></b></div>
+        <div><small>あと</small><b id="m-left"></b></div>
+      </div>
+      <div class="card">
+        <div class="lbl">体重<div class="per" id="per"><b data-n="7">1週</b><b data-n="30" class="on">1か月</b><b data-n="90">3か月</b></div></div>
+        <div class="chartwrap"><svg class="chart" id="chart"></svg><div class="tip" id="tip"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="legend"><span style="--c:#E8776B">体重</span><span style="--c:#B9A79E">7日平均</span><span style="--c:#5FAE92">もくひょう</span></div>
+        </div>
+        <div class="hint">グラフをなぞると その日の記録が出るよ</div>
+      </div>
+      <div class="card watch" id="watch">
+        <div class="lbl">☁ もどるまで見守り<span>12/5から <b id="w-days"></b>日目</span></div>
+        <div style="font-size:12.5px;font-weight:700;margin-top:3px">飲み会のもやもや　<span style="font-weight:500;color:var(--ink2);font-size:11px" id="w-left"></span></div>
+        <div class="bar"><i id="w-bar"></i></div>
+      </div>
+      <div class="mini">
+        <div><small id="p-lbl">この1か月の変化</small><b id="p-chg"></b></div>
+        <div><small>いちばん軽い</small><b id="p-min"></b></div>
+        <div><small>いちばん重い</small><b id="p-max"></b></div>
+      </div>
+      <div class="card">
+        <div class="lbl">もくひょうまで<span id="g-pct"></span></div>
+        <div class="gbar"><i id="g-bar"></i></div>
+        <div class="ends"><span id="g-start"></span><span id="g-goal"></span></div>
+      </div>
+      <div class="card">
+        <div class="lbl">BMI<span>身長 160cm で計算</span></div>
+        <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px"><b class="num" style="font-size:22px" id="bmi"></b><span style="font-size:11px;color:var(--mint)">ふつう</span></div>
+        <div class="bmi"><i id="bmi-pin"></i></div>
+        <div class="ends"><span>18.5</span><span>25</span><span>30</span></div>
+      </div>
+    </div>
+
+    <div id="v-cal" style="display:none">
+      <div class="calnav"><span id="cal-prev">‹</span><div id="cal-title"></div><span id="cal-next">›</span></div>
+      <div class="card" style="padding:10px 8px"><div class="cal" id="cal"></div>
+        <div class="calleg"><span><i style="background:#5FAE92"></i>へった</span><span><i style="background:#D8CCC4"></i>おなじ</span><span><i style="background:#E8776B"></i>ふえた</span><span>🍰 ごほうび</span></div>
+      </div>
+      <div class="card preview" id="cal-prev-card"></div>
+      <div class="mini">
+        <div><small>この月の平均</small><b id="c-avg"></b></div>
+        <div><small>記録した日</small><b id="c-cnt"></b></div>
+        <div><small>先月から</small><b id="c-chg"></b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 日の詳細 ===== -->
+  <div class="screen push" id="s-day">
+    <div class="back"><span id="day-back">‹ もどる</span><span>編集</span></div>
+    <div class="dhead"><svg><use href="#ham"/></svg><div><div style="font-size:18px;font-weight:900" id="d-date"></div><div style="font-size:11.5px;color:var(--ink2)" id="d-mood"></div></div></div>
+    <div class="card" style="text-align:center;padding:18px">
+      <div class="wt" id="d-w" style="font-size:50px"></div>
+    </div>
+    <div class="mini">
+      <div><small>まえの日から</small><b id="d-prev"></b></div>
+      <div><small>7日平均から</small><b id="d-avg"></b></div>
+      <div><small>もくひょうまで</small><b id="d-goal"></b></div>
+    </div>
+    <div class="card" id="d-note"></div>
+    <div class="card"><div class="lbl">前後1週間<span>● この日</span></div><svg class="chart" id="d-chart" style="cursor:default"></svg></div>
+    <div class="btn light">この日をカードにしてシェア</div>
+  </div>
+
+  <!-- ===== せってい ===== -->
+  <div class="screen" id="s-set">
+    <div class="hd"><div><small>じぶん好みに</small><h5>せってい</h5></div></div>
+    <div class="sect" style="margin-top:0">からだ</div>
+    <div class="grp"><div class="row">身長<span>160cm ›</span></div><div class="row">もくひょう体重<span>55.0kg ›</span></div></div>
+    <div class="sect">キャラ</div>
+    <div class="grp"><div class="row">記録後のひとこと<div class="tog on"></div></div><div class="row">くらべかた<span>7日平均 ›</span></div><div class="row">ひょうじょうずかん<span>›</span></div></div>
+    <div class="sect">きろく</div>
+    <div class="grp"><div class="row">タグ<span>5こ ›</span></div><div class="row">体脂肪率もきろく<div class="tog"></div></div></div>
+    <div class="sect">プライバシー</div>
+    <div class="grp"><div class="row">見ないモード<div class="tog"></div></div><div class="row">Face ID でロック<div class="tog"></div></div></div>
+    <div class="sect">あそび・おしらせ</div>
+    <div class="grp"><div class="row">体重よそう<span>オフ ›</span></div><div class="row">毎日はかってね通知<span>7:30 ›</span></div></div>
+  </div>
+
+  <!-- sheet -->
+  <div class="dim" id="dim"></div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <div class="lbl" style="font-size:13px;color:var(--ink);margin-bottom:4px">メモ・タグ<span style="color:var(--coral);font-weight:700;cursor:pointer" id="close-sheet">かんりょう</span></div>
+    <div class="sect">きょうのこと</div>
+    <div class="chips" id="tagpick"><span>飲み会</span><span>外食</span><span>寝不足</span><span>のんびり</span><span>運動した</span></div>
+    <div class="sect">ひとことメモ</div>
+    <input class="memo" id="memo" placeholder="例：友だちと焼肉">
+  </div>
+
+  <div class="tabbar">
+    <div class="tb on" data-tab="rec"><svg><use href="#i-rec"/></svg>きろく</div>
+    <div class="tb" data-tab="look"><span class="dot" id="look-dot"></span><svg><use href="#i-look"/></svg>ふりかえり</div>
+    <div class="tb" data-tab="set"><svg><use href="#i-set"/></svg>せってい</div>
+  </div>
+</div>
+
+<div class="side">
+  <h1>たいかん！ モック<br>きろく（B 目盛り）＋ ふりかえり（A ぜんぶのせ）</h1>
+  <p>3つのタブと日の詳細までつながっています。さわれるところ：</p>
+  <ol>
+    <li><b>きろく</b>：目盛りを左右にすべらせて「きろくする」。メモ・タグもつけられます。記録するとふりかえりにも反映されます</li>
+    <li><b>ふりかえり › グラフ</b>：1週／1か月／3か月の切りかえ。グラフをなぞると吹き出しが出て、タップで日の詳細へ</li>
+    <li><b>ふりかえり › カレンダー</b>：月の切りかえ（9月〜12月）。日をタップで下に1行表示、もう一度タップで日の詳細へ</li>
+    <li><b>見守りカード</b>をタップすると 12/5（飲み会の日）の詳細へ</li>
+  </ol>
+  <p>キャラが出るのは「記録したあとのひとこと」と「日の詳細の小さな顔」だけです。顔は仮のイラストです。</p>
+  <span class="reset" id="reset">はじめからやりなおす</span>
+</div>
+
+<script>
+/* ===================== data ===================== */
+const TODAY=new Date(2026,11,8);
+const WD=['日','月','火','水','木','金','土'];
+const GOAL=55.0, START=60.6, H=1.60;
+let DATA, recordedToday;
+function makeData(){
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const n=89, a=[];
+  for(let i=0;i<n;i++){
+    const d=new Date(TODAY);d.setDate(TODAY.getDate()-(n-i));
+    const w=60.7-1.7*(i/88)+0.3*Math.sin(i/4.3)+(rnd()-.5)*0.45;
+    a.push({d,w:Math.round(w*10)/10,tags:[],memo:''});
+  }
+  const fix={1:58.4,2:58.3,3:58.3,4:57.7,5:59.4,6:59.1,7:59.2};
+  a.forEach(x=>{if(x.d.getMonth()===11&&fix[x.d.getDate()])x.w=fix[x.d.getDate()]});
+  const at=(m,d)=>a.find(x=>x.d.getMonth()===m&&x.d.getDate()===d);
+  at(11,5).tags=['飲み会'];at(11,5).memo='友だちと焼肉。たのしかった！';
+  at(11,4).tags=['運動した'];at(11,4).memo='ジムで30分';
+  at(10,21).tags=['ごほうび'];at(10,21).memo='ケーキの日';
+  at(10,14).tags=['外食'];at(11,2).tags=['寝不足'];
+  // a few missing days
+  [[9,3],[9,18],[10,9],[10,27]].forEach(([m,d])=>{const i=a.indexOf(at(m,d));if(i>=0)a.splice(i,1)});
+  return a;
+}
+function recalc(){DATA.forEach(x=>{const from=new Date(x.d);from.setDate(from.getDate()-6);const s=DATA.filter(z=>z.d>=from&&z.d<=x.d);x.a=s.reduce((p,c)=>p+c.w,0)/s.length})}
+function reset(){DATA=makeData();recalc();recordedToday=false;recVal=lastW();picked=new Set();memo.value='';updTagSum();showRec();renderLook();go('rec')}
+
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+const sgn=v=>{v=Math.round(v*10)/10;return (v>0?'+':v<0?'−':'±')+Math.abs(v).toFixed(1)};
+const cls=v=>v>0.05?'up':v<-0.05?'dn':'';
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+const mdj=d=>`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`;
+const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const lastW=()=>DATA[DATA.length-1].w;
+const avgOf=a=>a.reduce((p,c)=>p+c.w,0)/a.length;
+const kg=v=>`${f1(v)}<i>kg</i>`;
+function streak(){let n=0;const d=new Date(TODAY);if(!recordedToday)d.setDate(d.getDate()-1);
+  while(DATA.find(x=>same(x.d,d))){n++;d.setDate(d.getDate()-1)}return n}
+
+/* ===================== navigation ===================== */
+const scr={rec:'s-rec',look:'s-look',set:'s-set'};
+let curTab='rec';
+function go(t){curTab=t;document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(scr[t]).classList.add('on');
+  document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  if(t==='rec'&&!recordedToday) buildRuler();
+  if(t==='look') renderLook();}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+/* ===================== record ===================== */
+let recVal=59.2, picked=new Set();
+const rv=document.getElementById('rec-val'),rd=document.getElementById('rec-diff');
+function showVal(){rv.innerHTML=`${f1(recVal)}<small>kg</small>`;const p=lastW(),d=Math.round((recVal-p)*10)/10;
+  rd.innerHTML=d===0?`まえの記録（${f1(p)}kg）と <b>おなじ</b>`:`まえの記録から <b class="${d>0?'up':'dn'}">${sgn(d)}kg</b>`;}
+const MIN=30,MAXW=150,PX=10,tr=document.getElementById('ruler'),rin=document.getElementById('ruler-in');
+let built=false;
+function buildRuler(){
+  requestAnimationFrame(()=>{
+    const half=tr.clientWidth/2;if(!half)return;
+    if(!built){rin.style.width=(MAXW-MIN)*10*PX+half*2+'px';let h='';
+      for(let i=0;i<=(MAXW-MIN)*10;i++){const x=half+i*PX,big=i%10===0,mid=i%5===0;
+        h+=`<div class="tick" style="left:${x}px;height:${big?30:mid?20:12}px;${big?'background:#B9A79E;width:2px':''}"></div>`;
+        if(big)h+=`<div class="lab" style="left:${x}px">${MIN+i/10}</div>`;}
+      rin.innerHTML=h;built=true;}
+    tr.scrollLeft=Math.round((recVal-MIN)*10)*PX;showVal();
+  });
+}
+tr.addEventListener('scroll',()=>{recVal=MIN+Math.round(tr.scrollLeft/PX)/10;showVal()});
+let snapT;tr.addEventListener('scroll',()=>{clearTimeout(snapT);snapT=setTimeout(()=>tr.scrollTo({left:Math.round(tr.scrollLeft/PX)*PX,behavior:'smooth'}),120)});
+(()=>{let on=false,s=0,p=0;tr.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;on=true;s=e.clientX;p=tr.scrollLeft;tr.setPointerCapture(e.pointerId)});
+  tr.addEventListener('pointermove',e=>{if(on)tr.scrollLeft=p-(e.clientX-s)});tr.addEventListener('pointerup',()=>on=false)})();
+
+const memo=document.getElementById('memo');
+const sheet=document.getElementById('sheet'),dim=document.getElementById('dim');
+document.getElementById('open-sheet').onclick=()=>{dim.style.display='block';sheet.classList.add('on')};
+const closeSheet=()=>{sheet.classList.remove('on');dim.style.display='none';updTagSum()};
+dim.onclick=closeSheet;document.getElementById('close-sheet').onclick=closeSheet;
+document.querySelectorAll('#tagpick span').forEach(s=>s.onclick=()=>{const t=s.textContent;picked.has(t)?picked.delete(t):picked.add(t);s.classList.toggle('on')});
+function updTagSum(){document.querySelectorAll('#tagpick span').forEach(s=>s.classList.toggle('on',picked.has(s.textContent)));
+  const parts=[...picked];if(memo.value)parts.push('メモあり');document.getElementById('tag-sum').textContent=parts.length?parts.join('・'):'飲み会・運動した など'}
+
+document.getElementById('do-rec').onclick=()=>{
+  const e=DATA.find(x=>same(x.d,TODAY));
+  if(e){e.w=recVal;e.tags=[...picked];e.memo=memo.value}else DATA.push({d:new Date(TODAY),w:recVal,tags:[...picked],memo:memo.value});
+  recalc();recordedToday=true;showRec();};
+document.getElementById('do-edit').onclick=()=>{recordedToday=false;showRec();buildRuler()};
+document.getElementById('go-look').onclick=()=>go('look');
+function showRec(){
+  document.getElementById('today-lbl').textContent=mdj(TODAY);
+  document.getElementById('streak').textContent=`🔥 ${streak()}日`;
+  document.getElementById('rec-before').style.display=recordedToday?'none':'flex';
+  document.getElementById('rec-after').style.display=recordedToday?'flex':'none';
+  if(!recordedToday){showVal();return}
+  const t=DATA[DATA.length-1];const d=t.w-t.a;
+  document.getElementById('aft-val').innerHTML=`${f1(t.w)}<small>kg</small>`;
+  document.getElementById('aft-diff').innerHTML=`7日平均から <b class="num ${cls(d)}" style="font-size:15px">${sgn(d)}kg</b>`;
+  document.getElementById('aft-tags').innerHTML=t.tags.map(x=>`<span class="on">${x}</span>`).join('');
+  document.getElementById('aft-say').textContent=t.tags.includes('運動した')?'運動したんだね、えらい！':t.tags.includes('飲み会')?'たのしめた？ 2〜3日で もどるよ':d<-0.05?'いいかんじ！ そのちょうし':d>0.3?'そんな日もあるよ、きにしない':'きょうも はかれて えらい！';
+}
+
+/* ===================== ふりかえり ===================== */
+let view='graph', period=30, calM=11, calSel=null;
+document.querySelectorAll('#seg div').forEach(b=>b.onclick=()=>{view=b.dataset.v;
+  document.querySelectorAll('#seg div').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('v-graph').style.display=view==='graph'?'':'none';
+  document.getElementById('v-cal').style.display=view==='cal'?'':'none';
+  renderLook();});
+document.querySelectorAll('#per b').forEach(b=>b.onclick=()=>{period=+b.dataset.n;document.querySelectorAll('#per b').forEach(x=>x.classList.toggle('on',x===b));renderGraph()});
+
+function rangeData(n){const from=new Date(TODAY);from.setDate(from.getDate()-(n-1));return DATA.filter(x=>x.d>=from)}
+
+function renderLook(){
+  const last=DATA[DATA.length-1];
+  document.getElementById('m-avg').innerHTML=kg(last.a);
+  document.getElementById('m-goal').innerHTML=kg(GOAL);
+  document.getElementById('m-left').innerHTML=kg(Math.max(0,last.a-GOAL));
+  // watch: base = avg of 7 days before 12/5
+  const base=DATA.filter(x=>x.d<new Date(2026,11,5)).slice(-7);const bw=avgOf(base);
+  const peak=DATA.find(x=>same(x.d,new Date(2026,11,5))).w;
+  const left=Math.max(0,last.w-bw), pct=Math.min(100,Math.max(4,(peak-last.w)/(peak-bw)*100));
+  document.getElementById('w-days').textContent=Math.round((TODAY-new Date(2026,11,5))/864e5)+(recordedToday?1:0);
+  document.getElementById('w-left').textContent=left<0.05?'もとの体重にもどったよ！':`もとの ${f1(bw)}kg まで あと ${f1(left)}kg`;
+  document.getElementById('w-bar').style.width=pct+'%';
+  document.getElementById('look-dot').style.display=left<0.05?'none':'';
+  // goal
+  const gp=Math.max(0,Math.min(1,(START-last.a)/(START-GOAL)));
+  document.getElementById('g-bar').style.width=gp*100+'%';
+  document.getElementById('g-pct').innerHTML=`<b class="num" style="color:var(--coral);font-size:13px">${Math.round(gp*100)}%</b>`;
+  document.getElementById('g-start').textContent=`スタート ${f1(START)}kg`;
+  document.getElementById('g-goal').textContent=`ゴール ${f1(GOAL)}kg`;
+  const bmi=last.w/H/H;document.getElementById('bmi').textContent=bmi.toFixed(1);
+  document.getElementById('bmi-pin').style.left=Math.min(100,Math.max(0,(bmi-15)/(35-15)*100))+'%';
+  if(view==='graph')renderGraph();else renderCal();
+}
+
+/* chart */
+function chart(svg,arr,o={}){
+  const W=o.w||310,Hh=o.h||160,pl=24,pr=8,pt=12,pb=18;
+  const span=(arr[arr.length-1].d-arr[0].d)||1;
+  let lo=Math.min(...arr.map(x=>Math.min(x.w,x.a))),hi=Math.max(...arr.map(x=>Math.max(x.w,x.a)));
+  if(o.goal)lo=Math.min(lo,o.goal);lo=Math.floor(lo-.3);hi=Math.ceil(hi+.2);
+  const X=x=>pl+(W-pl-pr)*((x.d-arr[0].d)/span), Y=v=>pt+(Hh-pt-pb)*(1-(v-lo)/(hi-lo));
+  let s='';const step=hi-lo>4?2:1;
+  for(let v=lo;v<=hi;v+=step)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#F3EAE3"/><text x="${pl-5}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
+  if(o.goal)s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(o.goal)}" y2="${Y(o.goal)}" stroke="#5FAE92" stroke-dasharray="4 4" stroke-width="1.3"/><text x="${W-pr}" y="${Y(o.goal)-4}" text-anchor="end" style="fill:#5FAE92">もくひょう ${f1(o.goal)}</text>`;
+  const lw=arr.map((x,i)=>`${i?'L':'M'}${X(x).toFixed(1)} ${Y(x.w).toFixed(1)}`).join(' ');
+  const la=arr.map((x,i)=>`${i?'L':'M'}${X(x).toFixed(1)} ${Y(x.a).toFixed(1)}`).join(' ');
+  s+=`<path d="${lw} L${X(arr[arr.length-1])} ${Hh-pb} L${X(arr[0])} ${Hh-pb}Z" fill="#F6D5CF" opacity=".4"/>`;
+  s+=`<path d="${la}" fill="none" stroke="#B9A79E" stroke-width="1.4" stroke-linejoin="round"/>`;
+  s+=`<path d="${lw}" fill="none" stroke="#E8776B" stroke-width="2" stroke-linejoin="round"/>`;
+  if(arr.length<=10) arr.forEach(x=>s+=`<circle cx="${X(x)}" cy="${Y(x.w)}" r="3" fill="#E8776B"/>`);
+  arr.forEach(x=>{if(x.tags.includes('ごほうび'))s+=`<text x="${X(x)}" y="${Y(x.w)-8}" text-anchor="middle" style="font-size:10px">🍰</text>`});
+  if(o.mark){const m=arr.find(x=>same(x.d,o.mark));if(m)s+=`<circle cx="${X(m)}" cy="${Y(m.w)}" r="5" fill="#E8776B" stroke="#fff" stroke-width="2"/>`}
+  else{const L=arr[arr.length-1];s+=`<circle cx="${X(L)}" cy="${Y(L.w)}" r="4.5" fill="#E8776B" stroke="#fff" stroke-width="2"/>`}
+  const tk=[arr[0],arr[Math.floor(arr.length/2)],arr[arr.length-1]];
+  tk.forEach((x,k)=>s+=`<text x="${X(x)}" y="${Hh-4}" text-anchor="${['start','middle','end'][k]}">${same(x.d,TODAY)?'きょう':md(x.d)}</text>`);
+  s+=`<g id="${svg.id}-sc" style="display:none"><line y1="${pt}" y2="${Hh-pb}" stroke="#4A3128" stroke-width="1" stroke-dasharray="2 2"/><circle r="5" fill="#fff" stroke="#4A3128" stroke-width="2"/></g>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);svg.innerHTML=s;svg._g={X,Y,arr,W,Hh};
+}
+const cv=document.getElementById('chart'),tip=document.getElementById('tip');
+let tipDay=null;
+function renderGraph(){
+  const a=rangeData(period);chart(cv,a,{goal:GOAL,h:170});tip.style.display='none';tipDay=null;
+  document.getElementById('p-lbl').textContent=period===7?'この1週間の変化':period===30?'この1か月の変化':'この3か月の変化';
+  const c=a[a.length-1].a-a[0].a;
+  document.getElementById('p-chg').innerHTML=`<span class="${cls(c)}">${sgn(c)}</span><i>kg</i>`;
+  document.getElementById('p-min').innerHTML=kg(Math.min(...a.map(x=>x.w)));
+  document.getElementById('p-max').innerHTML=kg(Math.max(...a.map(x=>x.w)));
+}
+function scrubAt(e){
+  const G=cv._g,r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*G.W;
+  let best=G.arr[0],bd=1e9;G.arr.forEach(p=>{const d=Math.abs(G.X(p)-x);if(d<bd){bd=d;best=p}});
+  const g=document.getElementById('chart-sc');g.style.display='';
+  g.querySelector('line').setAttribute('x1',G.X(best));g.querySelector('line').setAttribute('x2',G.X(best));
+  const c=g.querySelector('circle');c.setAttribute('cx',G.X(best));c.setAttribute('cy',G.Y(best.w));
+  const sx=r.width/G.W;tip.style.display='block';
+  tip.style.left=Math.min(r.width-60,Math.max(60,G.X(best)*sx))+'px';tip.style.top=(G.Y(best.w)*sx-10)+'px';
+  tip.innerHTML=`${mdj(best.d)}${best.tags.length?' ・'+best.tags.join('・'):''}<br><b>${f1(best.w)}</b>kg　<u>くわしく ›</u>`;
+  tipDay=best;
+}
+let scrubbing=false;
+cv.addEventListener('pointerdown',e=>{scrubbing=true;cv.setPointerCapture(e.pointerId);scrubAt(e)});
+cv.addEventListener('pointermove',e=>{if(scrubbing)scrubAt(e)});
+cv.addEventListener('pointerup',()=>scrubbing=false);
+tip.addEventListener('click',()=>tipDay&&openDay(tipDay.d));
+document.getElementById('watch').onclick=()=>openDay(new Date(2026,11,5));
+
+/* calendar */
+const dotC=x=>{const d=x.w-x.a;return d<=-0.15?'#5FAE92':d>=0.15?'#E8776B':'#D8CCC4'};
+function renderCal(){
+  const y=2026,first=new Date(y,calM,1),days=new Date(y,calM+1,0).getDate();
+  document.getElementById('cal-title').textContent=`${y}年 ${calM+1}月`;
+  document.getElementById('cal-prev').classList.toggle('dis',calM<=8);
+  document.getElementById('cal-next').classList.toggle('dis',calM>=11);
+  let h=WD.map(w=>`<div class="w">${w}</div>`).join('');
+  for(let i=0;i<first.getDay();i++)h+='<div></div>';
+  const inM=DATA.filter(x=>x.d.getMonth()===calM&&x.d.getFullYear()===y);
+  for(let dd=1;dd<=days;dd++){
+    const dt=new Date(y,calM,dd),x=inM.find(z=>z.d.getDate()===dd),fut=dt>TODAY;
+    const c=['d',x?'has':'no',same(dt,TODAY)?'today':'',fut?'future':'',calSel&&same(calSel,dt)?'sel':''].join(' ');
+    h+=`<div class="${c}" data-day="${dd}">${dd}${x?`<b>${f1(x.w)}</b>${x.tags.includes('ごほうび')?'🍰':`<i class="p" style="background:${dotC(x)}"></i>`}`:''}</div>`;
+  }
+  const cal=document.getElementById('cal');cal.innerHTML=h;
+  cal.querySelectorAll('.d.has').forEach(c=>c.onclick=()=>{const dt=new Date(y,calM,+c.dataset.day);
+    if(calSel&&same(calSel,dt)){openDay(dt);return}calSel=dt;renderCal()});
+  // preview
+  const pc=document.getElementById('cal-prev-card');
+  const sel=calSel&&inM.find(z=>same(z.d,calSel));
+  pc.innerHTML=sel?`<div class="t"><div style="font-size:11px;color:var(--ink2)">${mdj(sel.d)}${sel.tags.map(t=>`<span class="tagc">${t}</span>`).join('')}</div>
+     <div style="font-size:12px"><b class="num" style="font-size:20px">${f1(sel.w)}</b>kg　<span style="color:var(--ink2);font-size:11px">7日平均から</span> <b class="num ${cls(sel.w-sel.a)}">${sgn(sel.w-sel.a)}</b></div></div><span style="font-size:11px;color:var(--coral);font-weight:700">日の詳細 ›</span>`
+    :`<div class="t" style="font-size:12px;color:var(--ink3)">日をタップすると、その日の記録が出るよ</div>`;
+  pc.onclick=()=>sel&&openDay(sel.d);
+  const pm=DATA.filter(x=>x.d.getMonth()===calM-1);
+  document.getElementById('c-avg').innerHTML=inM.length?kg(avgOf(inM)):'—';
+  document.getElementById('c-cnt').innerHTML=`${inM.length}<i>日</i>`;
+  document.getElementById('c-chg').innerHTML=pm.length&&inM.length?`<span class="${cls(avgOf(inM)-avgOf(pm))}">${sgn(avgOf(inM)-avgOf(pm))}</span><i>kg</i>`:'—';
+}
+document.getElementById('cal-prev').onclick=()=>{if(calM>8){calM--;calSel=null;renderCal()}};
+document.getElementById('cal-next').onclick=()=>{if(calM<11){calM++;calSel=null;renderCal()}};
+
+/* day detail */
+const mood=x=>{const d=x.w-x.a;if(x.tags.includes('飲み会')||x.tags.includes('外食'))return d>0.3?'こまった':'ぬくぬく';if(x.tags.includes('ごほうび'))return'ぬくぬく';
+  return d<=-0.3?'るんるん':d<=-0.05?'グッド':d<0.3?'うーん':'なきそう'};
+function openDay(dt){
+  const i=DATA.findIndex(z=>same(z.d,dt));if(i<0)return;const x=DATA[i],p=DATA[i-1];
+  document.getElementById('d-date').textContent=mdj(x.d);
+  document.getElementById('d-mood').textContent=`きぶん：${mood(x)} ›`;
+  document.getElementById('d-w').innerHTML=`${f1(x.w)}<small>kg</small>`;
+  document.getElementById('d-prev').innerHTML=p?`<span class="${cls(x.w-p.w)}">${sgn(x.w-p.w)}</span><i>kg</i>`:'—';
+  document.getElementById('d-avg').innerHTML=`<span class="${cls(x.w-x.a)}">${sgn(x.w-x.a)}</span><i>kg</i>`;
+  document.getElementById('d-goal').innerHTML=kg(Math.max(0,x.w-GOAL));
+  document.getElementById('d-note').innerHTML=`<div class="sect" style="margin:0 0 6px">この日のこと</div>`+
+    (x.tags.length?`<div class="chips" style="margin-bottom:6px">${x.tags.map(t=>`<span class="on">${t}</span>`).join('')}</div>`:'')+
+    `<div style="font-size:12.5px;color:${x.memo?'var(--ink)':'var(--ink3)'}">${x.memo||'メモはありません'}</div>`;
+  const from=new Date(dt);from.setDate(from.getDate()-7);const to=new Date(dt);to.setDate(to.getDate()+7);
+  chart(document.getElementById('d-chart'),DATA.filter(z=>z.d>=from&&z.d<=to),{h:120,mark:dt});
+  const s=document.getElementById('s-day');s.classList.remove('on');void s.offsetWidth;s.classList.add('on');s.scrollTop=0;
+}
+document.getElementById('day-back').onclick=()=>document.getElementById('s-day').classList.remove('on');
+
+document.getElementById('reset').onclick=()=>{document.getElementById('s-day').classList.remove('on');calM=11;calSel=null;reset()};
+reset();
+</script>
+</body>
+</html>

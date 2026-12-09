@@ -176,7 +176,7 @@ Up after a night out? Buddy watches with you until you are back. Plan treat days
 数字とグラフの目もりをかくして、「きろくしたよ」「いい流れだよ」と、キャラの表情とことばだけで伝えます。
 記録はいつもどおりできます。見たいときは、ぼかした数字を長押ししているあいだだけ見られます。
 
-■ 体重にあわせて、14の表情
+■ 体重にあわせて、かわる表情
 前の7日の平均とくらべて、キャラの表情が変わります。
 減った日は「るんるん」、いちばん軽い記録を更新したら「どやっ」、少し増えた日は「こまった」。
 日々の水分の上下で表情がころころ変わらないので、続けやすさを大切にしています。
@@ -243,7 +243,7 @@ For days when seeing the number is hard.
 Hide your weight and the graph scale, and Buddy tells you how it's going in words: "Logged" "Going well"
 You can log just like usual. Want a quick look? Press and hold a blurred number to peek.
 
-■ 14 faces that change with your weight
+■ Faces that change with your weight
 Buddy's face changes compared to the average of the previous 7 days.
 Down a little? "Happy." A new lightest record? "Proud." Up a little? "Uh-oh."
 Daily water swings won't keep changing the face, so it's easy to keep going.
@@ -285,7 +285,7 @@ Choose a day card or a week card, in 4 colors.
 Note: This app is for logging and looking back on your weight. It does not provide medical diagnosis or advice. Please treat the BMI and Buddy's comments as a rough guide.
 ```
 
-3140文字。
+3137文字。
 
 ---
 
@@ -419,7 +419,7 @@ Google の案内（AdMob の「Apple の App Store のデータ開示」ペー�
 | ごほうびの日                                        | プロモ、概要、審査メモ、スクショ02、プロモのストック（年末年始）                                                |
 | 見ないモード（長押しで見られる）                    | プロモ、概要、審査メモ、スクショ03                                                                              |
 | Face ID でロック（ウィジェット・Siri も数字をかくす） | 概要、キーワード、審査メモの控え、App のプライバシーの注記                                                    |
-| 14の表情                                            | 概要、スクショ04、紹介ページ                                                                                    |
+| かわる表情                                          | 概要、スクショ04、紹介ページ                                                                                    |
 | タグ5つ（飲み会・外食・寝不足・のんびり・運動した） | 概要                                                                                                            |
 | 1週・1か月・3か月                                   | 概要                                                                                                            |
 | メダル（7日れんぞく・もくひょう達成）               | 概要                                                                                                            |

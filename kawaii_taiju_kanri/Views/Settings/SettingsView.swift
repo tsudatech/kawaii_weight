@@ -126,7 +126,9 @@ struct SettingsView: View {
     private var playGroup: some View {
         SettingsGroup(
             title: L("あそび"),
-            footer: L("オンにすると、ホームの体重入力に「よそう」が出るよ。あたるとポイントがたまって、キャラタブに成績が出るよ")
+            footer: AppTab.charaHidden
+                ? L("オンにすると、ホームの体重入力に「よそう」が出るよ。あたるとポイントがたまるよ")
+                : L("オンにすると、ホームの体重入力に「よそう」が出るよ。あたるとポイントがたまって、キャラタブに成績が出るよ")
         ) {
             SettingsToggleRow(
                 icon: "🎯", iconBG: Color(hex: 0xFFF3D9), label: L("体重よそう"),
@@ -201,6 +203,9 @@ struct SettingsView: View {
 
     private var charaGroup: some View {
         SettingsGroup(title: L("キャラ")) {
+            SettingsRow(icon: "🐹", iconBG: Palette.blush, label: L("キャラの名前")) {
+                CharaNameField()
+            }
             SettingsToggleRow(icon: "💬", iconBG: Palette.blush, label: L("ふきだしでしゃべる"), isOn: $store.settings.talk)
             SettingsToggleRow(icon: "✨", iconBG: Palette.blush, label: L("ふわふわ動く"), isOn: $store.settings.move)
         }
@@ -412,5 +417,36 @@ struct AdjustControl: View {
                 .frame(minWidth: 62)
             RoundStepButton.mini("+") { onStep(1) }
         }
+    }
+}
+
+/// せってい › キャラの名前（10文字まで。決めたとき・入力欄から出たときに保存する）
+private struct CharaNameField: View {
+    @EnvironmentObject private var store: WeightStore
+    @State private var draft = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField(L("なまえをつけてね"), text: $draft)
+            .focused($focused)
+            .submitLabel(.done)
+            .font(.ui(15, .black))
+            .multilineTextAlignment(.trailing)
+            .foregroundStyle(Palette.ink)
+            .frame(maxWidth: 150)
+            .onAppear { draft = store.characterName }
+            .onChange(of: store.characterName) { _, v in if !focused { draft = v } }
+            .onChange(of: draft) { _, v in if v.count > 10 { draft = String(v.prefix(10)) } }
+            .onSubmit(commit)
+            .onChange(of: focused) { _, f in if !f { commit() } }
+            .accessibilityLabel(L("キャラの名前"))
+    }
+
+    private func commit() {
+        let v = draft.trimmingCharacters(in: .whitespaces)
+        draft = v
+        guard v != store.characterName else { return }
+        store.characterName = v
+        store.showToast(v.isEmpty ? L("なまえを消しました") : LF("「%@」になったよ", v))
     }
 }

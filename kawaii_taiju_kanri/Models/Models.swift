@@ -194,12 +194,12 @@ struct Badge: Identifiable, Equatable {
     let gift: String?
 
     static let all: [Badge] = [
-        Badge(id: "first", big: "1", unit: L("かいめ"), name: L("はじめての\nきろく"), mood: .happy, title: L("はじめてのきろく！"), message: L("これから毎日いっしょにはかろうね"), gift: L("ごほうび：ずかんに、はじめての顔がのったよ")),
-        Badge(id: "streak7", big: "7", unit: L("日"), name: L("7日\nれんぞく"), mood: .doya, title: L("7日れんぞく！"), message: L("1週間つづいたね。すごい！"), gift: L("ごほうび：なかよし度 +5")),
+        Badge(id: "first", big: "1", unit: L("かいめ"), name: L("はじめての\nきろく"), mood: .happy, title: L("はじめてのきろく！"), message: L("これから毎日いっしょにはかろうね"), gift: AppTab.charaHidden ? nil : L("ごほうび：ずかんに、はじめての顔がのったよ")),
+        Badge(id: "streak7", big: "7", unit: L("日"), name: L("7日\nれんぞく"), mood: .doya, title: L("7日れんぞく！"), message: L("1週間つづいたね。すごい！"), gift: AppTab.charaHidden ? nil : L("ごほうび：なかよし度 +5")),
         Badge(id: "down1", big: "1", unit: "kg", name: L("1kg\nへった"), mood: .happy, title: L("1kgへったよ！"), message: L("はじめた日から1kgも減ったよ。えらすぎる〜！"), gift: nil),
         Badge(id: "streak30", big: "30", unit: L("日"), name: L("30日\nれんぞく"), mood: .doya, title: L("30日れんぞく！"), message: L("1か月毎日きろく。もう習慣だね"), gift: nil),
         Badge(id: "down3", big: "3", unit: "kg", name: L("3kg\nへった"), mood: .surprise, title: L("3kgへったよ！"), message: L("見た目でもわかるくらいだよ！"), gift: nil),
-        Badge(id: "rec50", big: "50", unit: L("かい"), name: L("きろく\n50回"), mood: .cheer, title: L("きろく50回！"), message: L("50回もはかってくれてありがとう"), gift: L("ごほうび：なかよし度 +10")),
+        Badge(id: "rec50", big: "50", unit: L("かい"), name: L("きろく\n50回"), mood: .cheer, title: L("きろく50回！"), message: L("50回もはかってくれてありがとう"), gift: AppTab.charaHidden ? nil : L("ごほうび：なかよし度 +10")),
         Badge(id: "goal", big: "🎯", unit: "", name: L("もくひょう\n達成"), mood: .happy, title: L("もくひょう達成！"), message: L("ほんとにやったね！！いっしょにお祝いしよ"), gift: nil),
         Badge(id: "streak100", big: "100", unit: L("日"), name: L("100日\nれんぞく"), mood: .happy, title: L("100日れんぞく！"), message: L("伝説の100日…！ずっといっしょだよ"), gift: nil),
     ]

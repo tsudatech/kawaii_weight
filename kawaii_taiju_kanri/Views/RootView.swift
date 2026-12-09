@@ -80,6 +80,18 @@ struct RootView: View {
                     .zIndex(11)
             }
 
+            // ごほうび（メダル）の一覧
+            if store.showBadges {
+                Color(hex: 0x2B1C12).opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture { store.showBadges = false }
+                    .transition(.opacity.animation(.cssEase(0.25)))
+                    .zIndex(10)
+                BadgeSheet()
+                    .transition(.move(edge: .bottom))
+                    .zIndex(11)
+            }
+
             if store.showWidgetPreview {
                 WidgetPreviewView()
                     .transition(.opacity.combined(with: .scale(scale: 1.06)))
@@ -150,6 +162,7 @@ struct RootView: View {
         .animation(.slide, value: store.showTags)
         .animation(.slide, value: store.editing)
         .animation(.slide, value: store.sharingDate)
+        .animation(.slide, value: store.showBadges)
         .animation(.cssEase(0.3), value: store.showLockPreview)
         .animation(.cssEase(0.3), value: store.showSiriPreview)
         .animation(.cssEase(0.3), value: store.showOnboarding)
@@ -194,7 +207,7 @@ struct RootView: View {
     private var canShowCoach: Bool {
         store.onboarded && !store.showOnboarding && store.editing == nil && store.detailDate == nil
             && store.celebrating == nil && !store.showWidgetPreview && !store.showBackup && !store.showTags && store.coach == nil
-            && store.sharingDate == nil && !store.showLockPreview && !store.showSiriPreview
+            && store.sharingDate == nil && !store.showBadges && !store.showLockPreview && !store.showSiriPreview
     }
 
     /// 各タブの案内。画面に見えていない部品のページは飛ばす
@@ -203,8 +216,8 @@ struct RootView: View {
             .home: [
                 CoachPage(target: "home.hero", text: L("体重の変化に合わせて、キャラの表情が変わるよ。タップするとおしゃべりするよ。")),
                 CoachPage(target: "home.record", text: L("毎朝ここに体重を入れて「きろくする」をおしてね。タグで、その日のことも残せるよ。")),
-                CoachPage(target: "home.streak", text: L("毎日つづけると、ここの日数がふえていくよ。"), radius: nil),
-                CoachPage(target: "tabbar", text: L("グラフ・キャラ・せっていは、ここから見られるよ。"), radius: 0),
+                CoachPage(target: "home.streak", text: L("毎日つづけると、ここの日数がふえていくよ。押すと、もらったメダルが見られるよ。"), radius: nil),
+                CoachPage(target: "tabbar", text: AppTab.charaHidden ? L("グラフ・せっていは、ここから見られるよ。") : L("グラフ・キャラ・せっていは、ここから見られるよ。"), radius: 0),
             ],
             .graph: [
                 CoachPage(target: "graph.chart", text: L("1週・1か月・3か月で、体重のうつりかわりを見られるよ。グレーの線は7日平均だよ。")),
@@ -245,7 +258,7 @@ struct TabBar: View {
             HStack(spacing: 0) {
                 item(.home, L("ホーム"), TabIcon.home)
                 item(.graph, L("グラフ"), TabIcon.graph)
-                item(.chara, L("キャラ"), TabIcon.chara)
+                if !AppTab.charaHidden { item(.chara, L("キャラ"), TabIcon.chara) }
                 item(.settings, L("せってい"), TabIcon.settings)
             }
             .padding(.horizontal, 20)
@@ -275,7 +288,7 @@ struct TabBar: View {
             // お祝い（出る直前も）・シート・案内と重なるとき、切りかえた先でこれから案内が出るときは見送る
             guard switched else { return }
             let busy = store.celebrating != nil || store.celebrationPending || store.editing != nil || store.sharingDate != nil
-                || store.coach != nil || Onboarding.needs(tab.coachKind)
+                || store.showBadges                || store.coach != nil || Onboarding.needs(tab.coachKind)
             AdService.shared.showInterstitialIfDue(isBusy: busy)
         } label: {
             VStack(spacing: 2) {

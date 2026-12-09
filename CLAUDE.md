@@ -17,6 +17,15 @@ SwiftUI の iPhone アプリ ＋ ホーム画面ウィジェット（`KawaiiWidg
   表示名は日本語「たいかん！」・英語「Taikan!」。アプリの中の名前は `L("たいかん！")`（`Localizable.strings`）。
 - 開発中は起動引数 `--lang en` / `--lang ja` で、端末の設定を変えずに言語を切りかえられる（デバッグビルドのみ・保存しない）。
 
+## キャラのタブ（一旦かくしている）
+
+- `AppTab.charaHidden = true` でタブバーから外している。画面（`Views/Chara/CharaView.swift`）のコードは残してある。もどすときは false にする。
+- ごほうび（メダル）は `Views/Components/BadgeViews.swift`。グラフのタブの一番下（`BadgeCard`）と、ホームの「🔥◯日」を押すと出るシート（`BadgeSheet`・`store.showBadges`）。
+- キャラの名前は せってい › キャラ の「キャラの名前」。
+- かくしているあいだは、メダルのごほうびの文言（ずかん・なかよし度）を出さない（`Badge.all` の `gift`）。
+- 表情の `nightcap`・`lonely` も、新しい絵がないので一旦かくしている（`Mood.isHidden`。出るときは似た顔の絵で代わりにする）。
+- キャラの画像（`Shared/Characters.xcassets`）は体の中を白で塗ってから入れる（もとの絵は体の中が透明で、うしろが透けるため）。もとの絵は `AppStore/characters/`。
+
 ## はじめての案内（コーチマーク）
 
 - 初回起動は、まず「はじめの設定」（`Views/Onboarding/OnboardingView.swift`、4ステップ）。

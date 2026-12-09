@@ -17,9 +17,14 @@ struct HomeView: View {
     var body: some View {
         ScreenScroll(position: $position) {
             ScreenHeader(caption: Fmt.dayTitle(.today), title: L("きろく"), badge: store.settings.hideNumbers ? L("見ないモード") : nil) {
-                Pill(prefix: "🔥", value: "\(store.streak)", suffix: LF("%d日:単位", store.streak))
-                    .coachTarget("home.streak")
-                    .accessibilityLabel(LF("連続記録日数 %d日", store.streak))
+                // 押すと、ごほうび（メダル）の一覧
+                Button { store.showBadges = true } label: {
+                    Pill(prefix: "🔥", value: "\(store.streak)", suffix: LF("%d日:単位", store.streak))
+                }
+                .buttonStyle(.plain)
+                .coachTarget("home.streak")
+                .accessibilityLabel(LF("連続記録日数 %d日", store.streak))
+                .accessibilityHint(L("ごほうびのメダルを見る"))
             }
             if store.simulateAbsent { absentBar.padding(.bottom, 10) }
             HomeHeroCard()

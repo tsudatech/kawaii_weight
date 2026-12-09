@@ -573,8 +573,8 @@ struct FacePicker: View {
     let onSelect: (Mood) -> Void
 
     private var order: [Mood] {
-        guard let auto else { return Mood.allCases }
-        return [auto] + Mood.allCases.filter { $0 != auto }
+        guard let auto else { return Mood.shown }
+        return [auto] + Mood.shown.filter { $0 != auto }
     }
 
     var body: some View {

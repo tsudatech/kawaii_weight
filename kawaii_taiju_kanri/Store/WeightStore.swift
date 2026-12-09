@@ -12,6 +12,10 @@ import WidgetKit
 
 enum AppTab: Hashable {
     case home, graph, chara, settings
+
+    /// キャラのタブを一旦かくしている（タブバーに出さない）。画面のコード（CharaView）は残してある。
+    /// もどすときは false にする（案内の文言・紹介動画の流れもこれを見て切りかわる）
+    static let charaHidden = true
 }
 
 final class WeightStore: ObservableObject {
@@ -79,6 +83,8 @@ final class WeightStore: ObservableObject {
     @Published var showSiriPreview = false
     /// シェアカードを作る日
     @Published var sharingDate: Date?
+    /// ごほうび（メダル）の一覧（ホームの「🔥◯日」から開く）
+    @Published var showBadges = false
     /// ホームのキャラがその場で返すひとこと
     @Published var heroSay: HeroSay?
     /// もやもやがはれたときの紙ふぶき（変わるたびに出す）
@@ -262,6 +268,7 @@ final class WeightStore: ObservableObject {
         showLockPreview = false
         showSiriPreview = false
         sharingDate = nil
+        showBadges = false
         selectedTab = .home
     }
 

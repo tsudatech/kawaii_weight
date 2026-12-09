@@ -23,7 +23,7 @@ struct CharaView: View {
             levelCard.coachTarget("chara.level").padding(.top, 14)
             if store.settings.game { guessCard.padding(.top, 14) }
             clearedCard.padding(.top, 14)
-            badgeCard.padding(.top, 14)
+            BadgeCard().padding(.top, 14)
             dexCard.padding(.top, 14)
         }
         .onAppear { nameDraft = store.characterName }
@@ -179,33 +179,15 @@ struct CharaView: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(Palette.paper))
     }
 
-    // MARK: - ごほうび
-
-    private var badgeCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            CardTitle(L("ごほうび"), note: "\(store.earnedBadges.count) / \(Badge.all.count)")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 10) {
-                ForEach(Badge.all) { b in
-                    let on = store.earnedBadges.contains(b.id)
-                    Button { store.celebrating = b } label: { BadgeView(badge: b, earned: on) }
-                        .buttonStyle(.plain)
-                        .disabled(!on)
-                }
-            }
-            Hint(L("もらったメダルをタップすると、お祝いをもう一度見られるよ"))
-        }
-        .card()
-    }
-
     // MARK: - ひょうじょうずかん
 
     private var dexCard: some View {
         let counts = store.moodCounts
         let current = store.roomMood ?? store.todayState.mood
         return VStack(alignment: .leading, spacing: 0) {
-            CardTitle(L("ひょうじょうずかん"), note: LF("%dしゅるい", Mood.allCases.count))
+            CardTitle(L("ひょうじょうずかん"), note: LF("%dしゅるい", Mood.shown.count))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                ForEach(Mood.allCases) { m in
+                ForEach(Mood.shown) { m in
                     Button {
                         store.roomMood = m
                         talkIndex = 0
