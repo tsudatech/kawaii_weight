@@ -1,4 +1,4 @@
-// たいかん！ 紹介ページ
+// 体重かんり 紹介ページ
 // 言語切替 (ja / en) ／ scroll ヘッダ ／ fade-in ／ ripple ／ lazy load ／ parallax
 // （パズルちゃんの紹介ページ tsudatech/puzzle_chan_web・ぽこりんの web/script.js を踏襲）
 //
@@ -7,9 +7,9 @@
 
 const translations = {
   ja: {
-    page_title: "たいかん！ - ふえても大丈夫。もどるまで、キャラが見守る体重きろく",
-    meta_description: "たいかん！は、体重が増えた日に、もとにもどるまでキャラが見守ってくれる iPhone 向けの体重記録アプリです。食べる日を先に伝えられる「ごほうびの日」、数字をかくせる「見ないモード」、いろいろな表情、数字なしのシェアカード、ウィジェットつき。ログインは不要です。",
-    app_name: "たいかん！",
+    page_title: "体重かんり - ふえても大丈夫。もどるまで、キャラが見守る体重きろく",
+    meta_description: "体重かんりは、体重が増えた日に、もとにもどるまでキャラが見守ってくれる iPhone 向けの体重記録アプリです。食べる日を先に伝えられる「ごほうびの日」、数字をかくせる「見ないモード」、いろいろな表情、数字なしのシェアカード、ウィジェットつき。ログインは不要です。",
+    app_name: "体重かんり",
     nav_highlights: "とくちょう",
     nav_faces: "表情",
     nav_features: "機能",
@@ -23,7 +23,7 @@ const translations = {
     hero_cta_download: "ダウンロード",
     hero_cta_faces: "とくちょうを見る",
     hero_bubble: "もやもや、はれたよ！",
-    highlights_title: "たいかん！ならではの3つ",
+    highlights_title: "体重かんりならではの3つ",
     highlight_watch_title: "もどるまで見守り",
     highlight_watch_text: "飲み会や外食のあとに増えると、「もやもや雲」のカードが出ます。もとの体重（その前の7日平均）にもどったら「はれた！」。何日でもどったかが残り、2週間もどらなくても失敗あつかいにはしません。",
     highlight_treat_title: "ごほうびの日せんげん",
@@ -75,7 +75,7 @@ const translations = {
     feature_lock_title: "ロック画面ウィジェット",
     feature_lock_text: "表情・7日平均・もくひょうの進み具合が見られます。「体重をきろく」のボタンを置けば、押すだけで体重の入力画面が開きます。",
     feature_siri_title: "Siri・ショートカット",
-    feature_siri_text: "「たいかん！で体重をきろく」と話しかけると、何キロかを聞いて記録します。きょうの体重や7日平均もたずねられます。",
+    feature_siri_text: "「体重かんりで体重をきろく」と話しかけると、何キロかを聞いて記録します。きょうの体重や7日平均もたずねられます。",
     feature_guess_title: "体重よそう",
     feature_guess_text: "はかる前に「ふえた・おなじ・へった」を当ててポイントをためるゲーム。キャラとの勝負もできます。せっていでオンにしたときだけ出ます。",
     feature_icloud_title: "iCloud に預けられる",
@@ -95,7 +95,7 @@ const translations = {
     download_requirements_iap: "App内課金なし（広告あり）",
     privacy_title: "プライバシーポリシー",
     privacy_handling_heading: "個人情報の取り扱いについて",
-    privacy_handling_text: "たいかん！（以下「本アプリ」）は、利用者のプライバシーを尊重し、個人情報の保護に努めます。本アプリはアカウント登録を必要とせず、開発者のサーバーを持ちません。",
+    privacy_handling_text: "体重かんり（以下「本アプリ」）は、利用者のプライバシーを尊重し、個人情報の保護に努めます。本アプリはアカウント登録を必要とせず、開発者のサーバーを持ちません。",
     privacy_collect_heading: "扱う情報",
     privacy_collect_text: "本アプリが扱うのは、利用者が入力した体重・体脂肪率・タグ・メモ・きぶん・ごほうびの日・体重よそう、身長ともくひょう体重、キャラの名前、ごほうびの達成状況、および各種設定だけで、これらはすべて端末の中に留まります（iCloud バックアップを有効にした場合を除きます）。開発者が氏名・メールアドレス・位置情報を収集することはありません。開発者自身は利用状況の解析（アナリティクス）を行いません。ただし、広告の表示のために、下記「広告について」のとおり Google が情報を扱います。",
     privacy_storage_heading: "情報の保存",
@@ -107,7 +107,7 @@ const translations = {
     privacy_notification_heading: "通知について",
     privacy_notification_text: "「はかってね通知」は、端末の中で予約するローカル通知です。通知のために情報を外部へ送ることはありません。通知を使うかどうかは、アプリの設定と iOS の「設定」で変えられます。",
     privacy_ads_heading: "広告について",
-    privacy_ads_text: "本アプリは、Google LLC の広告配信サービス「Google AdMob」を使って、画面の下のバナー広告と、画面の切りかえ時の全画面広告を表示します。広告の配信のため、Google は端末の広告識別子（IDFA）、IP アドレスから推定されるおおよその位置、広告の表示やタップの状況、端末の情報などを収集・利用することがあります。IDFA を使うのは、アプリの中で表示される確認（App Tracking Transparency）で利用者が許可した場合だけです。許可しなかった場合も広告は表示されますが、利用者に合わせた広告にはなりません。許可はあとから iOS の「設定」の「プライバシーとセキュリティ」→「トラッキング」で変更できます。体重の記録・体脂肪率・メモなどが広告に使われることはありません。Google による情報の扱いは、Google のプライバシーポリシー（https://policies.google.com/privacy）と、Google のサービスを使うサイトやアプリから収集した情報の Google による使用（https://policies.google.com/technologies/partner-sites）をご覧ください。",
+    privacy_ads_text: "本アプリは、Google LLC の広告配信サービス「Google AdMob」を使って、画面の下のバナー広告、ふりかえり画面の中の広告（ネイティブ広告。「広告」と表示します）、画面を閉じたときなどの全画面広告、アプリにもどったときの広告（アプリ起動広告）を表示します。広告の配信のため、Google は端末の広告識別子（IDFA）、IP アドレスから推定されるおおよその位置、広告の表示やタップの状況、端末の情報などを収集・利用することがあります。IDFA を使うのは、アプリの中で表示される確認（App Tracking Transparency）で利用者が許可した場合だけです。許可しなかった場合も広告は表示されますが、利用者に合わせた広告にはなりません。許可はあとから iOS の「設定」の「プライバシーとセキュリティ」→「トラッキング」で変更できます。体重の記録・体脂肪率・メモなどが広告に使われることはありません。Google による情報の扱いは、Google のプライバシーポリシー（https://policies.google.com/privacy）と、Google のサービスを使うサイトやアプリから収集した情報の Google による使用（https://policies.google.com/technologies/partner-sites）をご覧ください。",
     privacy_network_heading: "外部との通信",
     privacy_network_text: "本アプリは、開発者のサーバーへ利用者の記録を送信しません。本アプリが行う通信は、広告の表示のための Google との通信と、利用者が iCloud バックアップを有効にした場合の Apple のサービスとの通信だけです。体重の記録が Google に送られることはありません。CSV の書き出しとシェアカードの共有は、利用者が共有先を選んだときにだけ行われます。",
     privacy_health_heading: "健康に関する情報について",
@@ -128,12 +128,12 @@ const translations = {
     contact_bug_text: "記録が消えた、表情がおかしいといった不具合を見つけたら、上記メールアドレスまで詳細をお送りください。",
     contact_feature_heading: "💡機能要望",
     contact_feature_text: "こんな表情やごほうびがほしい、といったご要望もお待ちしています。",
-    footer_copyright: "© 2026 たいかん！. All rights reserved.",
+    footer_copyright: "© 2026 体重かんり. All rights reserved.",
   },
   en: {
-    page_title: "Taikan! - Gone up? Your buddy watches until you’re back.",
-    meta_description: "Taikan! is an iPhone weight log where your buddy watches with you until you’re back to your usual weight. Declare treat days ahead of time, hide the numbers when you’d rather not see them, and enjoy lots of faces, shareable cards without numbers, and widgets. No sign-in required.",
-    app_name: "Taikan!",
+    page_title: "Weight Care - Gone up? Your buddy watches until you’re back.",
+    meta_description: "Weight Care is an iPhone weight log where your buddy watches with you until you’re back to your usual weight. Declare treat days ahead of time, hide the numbers when you’d rather not see them, and enjoy lots of faces, shareable cards without numbers, and widgets. No sign-in required.",
+    app_name: "Weight Care",
     nav_highlights: "Highlights",
     nav_faces: "Faces",
     nav_features: "Features",
@@ -147,7 +147,7 @@ const translations = {
     hero_cta_download: "Download",
     hero_cta_faces: "See what’s different",
     hero_bubble: "The cloud cleared!",
-    highlights_title: "Three things that make Taikan! different",
+    highlights_title: "Three things that make Weight Care different",
     highlight_watch_title: "Bounce-back watch",
     highlight_watch_text: "Go up after a night out or a meal out, and a little cloud card appears. When you’re back to your usual weight (the average of the previous 7 days), it clears. Buddy remembers how many days it took, and even if you’re not back within 2 weeks, it’s never counted as a failure.",
     highlight_treat_title: "Treat days",
@@ -199,7 +199,7 @@ const translations = {
     feature_lock_title: "Lock Screen widgets",
     feature_lock_text: "See Buddy’s face, your 7-day average and goal progress. Add the Log weight button to jump right to weight entry.",
     feature_siri_title: "Siri and Shortcuts",
-    feature_siri_text: "Say “Log my weight in Taikan!” and Siri asks how much, then logs it. You can also ask for today’s weight or your 7-day average.",
+    feature_siri_text: "Say “Log my weight in Weight Care” and Siri asks how much, then logs it. You can also ask for today’s weight or your 7-day average.",
     feature_guess_title: "Weight Guess",
     feature_guess_text: "Guess “up, same or down” before you weigh in, earn points and compete with Buddy. It appears only when you turn it on in Settings.",
     feature_icloud_title: "Back up to iCloud",
@@ -219,7 +219,7 @@ const translations = {
     download_requirements_iap: "No in-app purchases (with ads)",
     privacy_title: "Privacy Policy",
     privacy_handling_heading: "How we handle your information",
-    privacy_handling_text: "Taikan! (“the app”) respects your privacy and works to protect your personal information. The app does not require an account, and the developer does not operate any servers.",
+    privacy_handling_text: "Weight Care (“the app”) respects your privacy and works to protect your personal information. The app does not require an account, and the developer does not operate any servers.",
     privacy_collect_heading: "Information the app handles",
     privacy_collect_text: "The app only handles the weight, body fat, tags, notes, moods, treat days and weight guesses you enter, your height and goal weight, Buddy’s name, your reward progress, and your settings. All of this stays on your device (except when you turn on iCloud backup). The developer does not collect your name, email address or location, and does not run its own analytics. However, Google handles some information to show ads, as described in “About ads” below.",
     privacy_storage_heading: "Where information is stored",
@@ -231,7 +231,7 @@ const translations = {
     privacy_notification_heading: "About notifications",
     privacy_notification_text: "Weigh-in reminders are local notifications scheduled on your device. No information is sent anywhere for notifications. You can turn reminders on or off in the app’s settings and in the iOS Settings app.",
     privacy_ads_heading: "About ads",
-    privacy_ads_text: "The app uses Google AdMob, an ad service from Google LLC, to show a banner ad at the bottom of the screen and full-screen ads when you switch screens. To deliver ads, Google may collect and use your device’s advertising identifier (IDFA), your approximate location estimated from your IP address, how ads are shown and tapped, and device information. The IDFA is used only if you allow it in the in-app prompt (App Tracking Transparency). If you don’t allow it, ads are still shown but are not personalized. You can change this later in iOS Settings under Privacy & Security → Tracking. Your weight logs, body fat and notes are never used for ads. For how Google handles information, see Google’s Privacy Policy (https://policies.google.com/privacy) and How Google uses information from sites or apps that use our services (https://policies.google.com/technologies/partner-sites).",
+    privacy_ads_text: "The app uses Google AdMob, an ad service from Google LLC, to show a banner ad at the bottom of the screen, an ad inside the Progress screen (a native ad, labeled “Ad”), occasional full-screen ads when you close a screen, and an ad when you come back to the app (app open ad). To deliver ads, Google may collect and use your device’s advertising identifier (IDFA), your approximate location estimated from your IP address, how ads are shown and tapped, and device information. The IDFA is used only if you allow it in the in-app prompt (App Tracking Transparency). If you don’t allow it, ads are still shown but are not personalized. You can change this later in iOS Settings under Privacy & Security → Tracking. Your weight logs, body fat and notes are never used for ads. For how Google handles information, see Google’s Privacy Policy (https://policies.google.com/privacy) and How Google uses information from sites or apps that use our services (https://policies.google.com/technologies/partner-sites).",
     privacy_network_heading: "Network communication",
     privacy_network_text: "The app never sends your logs to the developer’s servers. The only communication the app itself makes is with Google to show ads, and with Apple’s services when you turn on iCloud backup. Your weight logs are never sent to Google. CSV export and sharing a card happen only when you choose where to share them.",
     privacy_health_heading: "About health information",
@@ -252,7 +252,7 @@ const translations = {
     contact_bug_text: "If you find a problem, such as logs disappearing or a face that looks wrong, please send the details to the email address above.",
     contact_feature_heading: "💡 Feature requests",
     contact_feature_text: "We’d love to hear ideas for new faces or rewards, too.",
-    footer_copyright: "© 2026 Taikan!. All rights reserved.",
+    footer_copyright: "© 2026 Weight Care. All rights reserved.",
   },
 };
 

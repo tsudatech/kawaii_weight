@@ -35,7 +35,7 @@ struct CharacterView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: size, height: size)
-                .modifier(Breathe(active: breathe && store.settings.move))
+                .modifier(Breathe(active: breathe))
                 .scaleEffect(x: squash.width, y: squash.height, anchor: UnitPoint(x: 0.5, y: 0.9))
                 .rotationEffect(.degrees(Self.tilt(since: shakeAt, now: context.date)), anchor: UnitPoint(x: 0.5, y: 0.9))
         }

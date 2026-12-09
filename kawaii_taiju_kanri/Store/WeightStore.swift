@@ -13,9 +13,26 @@ import WidgetKit
 enum AppTab: Hashable {
     case home, graph, chara, settings
 
-    /// キャラのタブを一旦かくしている（タブバーに出さない）。画面のコード（CharaView）は残してある。
-    /// もどすときは false にする（案内の文言・紹介動画の流れもこれを見て切りかわる）
-    static let charaHidden = true
+    /// キャラのタブを一旦かくしている（タブバーに出さない）。画面のコード（CharaView）は残してある
+    static var charaHidden: Bool { !Feature.charaTab }
+}
+
+/// 一旦かくしている機能（コードとデータは残してある）。もどすときは true にする
+enum Feature {
+    /// キャラのタブ（おへや・なかよし度・ずかん）
+    static let charaTab = false
+    /// 体重よそう（せっていのスイッチもかくす）
+    static let guess = false
+    /// ごほうびのメダル（一覧・もらったときのお祝い）
+    static let badges = false
+    /// きょうのきぶん（表情をえらびなおす）。記録後のひとことの行をタップ・記録シートの「この日のきぶん」
+    static let facePick = true
+    /// もどるまで見守り（飲み会などのもやもや）。かくしているあいだは watches が空（ふりかえりの帯・タブの赤い点・もどった日のるんるんも出ない）
+    static let watch = false
+    /// ごほうびの日（あしたを ごほうびの日にする）。かくしているあいだは isTreat が false（カレンダーの🍰・やさしい顔も出ない）
+    static let treat = false
+    /// せってい › キャラ の「くらべかた」「きびしめモード」（かくしているあいだは 7日平均・やさしめ）
+    static let judgeOptions = false
 }
 
 final class WeightStore: ObservableObject {
@@ -77,14 +94,16 @@ final class WeightStore: ObservableObject {
     private var pendingCelebrations = 0
     @Published var toast: String?
     @Published var showOnboarding = false
+    /// せってい › ウィジェット・Siri のプレビュー（中でホーム画面・ロック画面・Siri を切りかえる）
     @Published var showWidgetPreview = false
-    /// せってい › ロック画面ウィジェット・Siri のプレビュー
-    @Published var showLockPreview = false
-    @Published var showSiriPreview = false
+    @Published var previewPlace: PreviewPlace = .home
     /// シェアカードを作る日
     @Published var sharingDate: Date?
     /// ごほうび（メダル）の一覧（ホームの「🔥◯日」から開く）
     @Published var showBadges = false
+    /// きろくの画面で、記録する前に書くメモ・タグ・体脂肪率（「＋ メモ・タグ」のシート）
+    @Published var draft = RecordDraft()
+    @Published var showMemoSheet = false
     /// ホームのキャラがその場で返すひとこと
     @Published var heroSay: HeroSay?
     /// もやもやがはれたときの紙ふぶき（変わるたびに出す）
@@ -98,13 +117,20 @@ final class WeightStore: ObservableObject {
     /// 日の詳細（カレンダー・りれきから開く）
     @Published var detailDate: Date?
     @Published var detailFrom = L("もどる")
-    /// グラフの期間・カレンダーの月（タブを切りかえても残す）
+    /// ふりかえりの「グラフ／カレンダー」・グラフの期間・カレンダーの月（タブを切りかえても残す）
+    @Published var lookCalendar = false
     @Published var graphRange = 30
     @Published var calendarOffset = 0
+    /// カレンダーの「月をえらぶ」ダイアログ
+    @Published var showMonthPicker = false
     /// おへやのキャラ（ずかんでえらんだ顔。nil ならきょうの状態の顔）
     @Published var roomMood: Mood?
     /// ホームのキャラを跳ねさせる（記録したとき。悲しい顔なら左右にゆれる）
     @Published var homeBounce = 0
+    /// きろくで見ている日（0 = きょう、1 = きのう…）。左右のスワイプ・矢印・この1週間で変える
+    @Published var homeOffset = 0
+    /// きょうはじめて記録したときの演出（ハートがはじけて、数字と顔がぽんっと出る）。変わるたびに出す
+    @Published var recordPop: Int?
     /// いま出しているはじめての案内（コーチマーク）
     @Published var coach: CoachTour?
 
@@ -240,11 +266,21 @@ final class WeightStore: ObservableObject {
         backup.noteLocalChange()
     }
 
+    /// ロック画面・コントロールセンターの「体重をきろく」から開いた時刻（そのときはアプリ起動広告を出さない）
+    private var openedForRecordAt: Date?
+    var openedForRecordRecently: Bool {
+        guard let openedForRecordAt else { return false }
+        return Date().timeIntervalSince(openedForRecordAt) < 5
+    }
+
     /// アプリが前面に来たとき（日付が変わっているかもしれない）
     func didBecomeActive() {
         objectWillChange.send()
         // ロック画面・コントロールセンターの「体重をきろく」から開いたら、ホームの入力へ
-        if WidgetSnapshot.consumeOpenRecord() { goToRecord() }
+        if WidgetSnapshot.consumeOpenRecord() {
+            openedForRecordAt = Date()
+            goToRecord()
+        }
         guard !isScratch else { return }
         refreshOutside()
         syncRemindWithPermission()
@@ -265,11 +301,13 @@ final class WeightStore: ObservableObject {
         showBackup = false
         showTags = false
         showWidgetPreview = false
-        showLockPreview = false
-        showSiriPreview = false
         sharingDate = nil
         showBadges = false
+        showMemoSheet = false
+        showMonthPicker = false
         selectedTab = .home
+        // まえの日を見ていたら、きょうの入力にもどす
+        homeOffset = 0
     }
 
     /// ウィジェットと通知の予約を、いまの記録に合わせる
@@ -343,6 +381,11 @@ final class WeightStore: ObservableObject {
         simulateAbsent = false
         onboarded = false
         selectedTab = .home
+        // 書きかけのメモ・タグ・体重や、見ていた日も消す
+        draft = RecordDraft()
+        showMemoSheet = false
+        homeOffset = 0
+        lookCalendar = false
         showOnboarding = true
         // 各タブの案内も、はじめから見せなおす
         Onboarding.setAllSeen(false)
@@ -416,6 +459,10 @@ final class WeightStore: ObservableObject {
 
     var sortedDates: [Date] { entries.keys.sorted() }
     var todayEntry: WeightEntry? { entries[.today] }
+    /// きろくで見ている日
+    var homeDate: Date { Date.today.adding(days: -homeOffset) }
+    /// きろくでさかのぼれる日数（いちばん古い記録まで。記録が少なくても1週間はもどれる）
+    var homeMaxOffset: Int { max(6, sortedDates.first.map { $0.days(to: .today) } ?? 0) }
     var isTodayRecorded: Bool { todayEntry != nil }
     var latestWeight: Double? { sortedDates.last.flatMap { entries[$0]?.weight } }
     var lastWeightOrDefault: Double { latestWeight ?? 58 }
@@ -432,6 +479,21 @@ final class WeightStore: ObservableObject {
     }
 
     /// その日より前・7日以内の平均（ホームの「7日平均」・表情の判定・グラフの灰色の線で共通）
+    /// カレンダーで見ている月（その月の1日）
+    var calendarMonth: Date {
+        let c = Calendar.app
+        let start = c.date(from: c.dateComponents([.year, .month], from: .today)) ?? .today
+        return c.date(byAdding: .month, value: calendarOffset, to: start) ?? start
+    }
+
+    /// カレンダーでさかのぼれる月の数（いちばん古い記録の月まで。記録シートでさかのぼれる119日前の月までは、記録がなくても）
+    var calendarMinOffset: Int {
+        let c = Calendar.app
+        let oldest = min(sortedDates.first ?? .today, Date.today.adding(days: -119))
+        let a = c.dateComponents([.year, .month], from: oldest), b = c.dateComponents([.year, .month], from: .today)
+        return -(((b.year ?? 0) - (a.year ?? 0)) * 12 + (b.month ?? 0) - (a.month ?? 0))
+    }
+
     func average7(before date: Date) -> Double? {
         let ws = sortedDates.filter { $0 < date && $0.days(to: date) <= 7 }.compactMap { entries[$0]?.weight }
         return ws.isEmpty ? nil : ws.reduce(0, +) / Double(ws.count)
@@ -457,7 +519,7 @@ final class WeightStore: ObservableObject {
         guard let i = ds.firstIndex(of: date), let entry = entries[date] else { return nil }
         let w = entry.weight
         let weight: (Date) -> Double = { self.entries[$0]?.weight ?? 0 }
-        let trend = settings.judge == .trend
+        let trend = settings.judgeMode == .trend
 
         var base: Double?
         if trend {
@@ -486,7 +548,7 @@ final class WeightStore: ObservableObject {
             } else if diff < 0, let minBefore = ds[..<i].map(weight).min(), w < minBefore {
                 mood = .doya
             } else {
-                let cry = settings.strict ? 0.3 : 0.5
+                let cry = settings.strictOn ? 0.3 : 0.5
                 mood = diff <= -0.3 ? .happy : diff < -0.1 ? .good : diff <= 0.1 ? .hmm : diff < cry ? .trouble : .crying
             }
         } else {
@@ -533,13 +595,13 @@ final class WeightStore: ObservableObject {
         if let f = dayFace(.today) {
             guard !f.picked else { return (f.mood, f.line) }
             if clearedWatchToday != nil { return (f.mood, f.line) }
-            if settings.game, let g = guessResult(.today) {
+            if settings.guessOn, let g = guessResult(.today) {
                 if g.hit && f.mood.isSad { return (f.mood, L("ふえたけど、よそうはあたり！さすがだね")) }
                 if g.hit && !g.botHit { return (f.mood, L("よそうでぼくに勝ったね！くやし〜")) }
             }
             return (f.mood, f.line)
         }
-        if settings.game {
+        if settings.guessOn {
             if let g = todayPendingGuess {
                 return (.sleepy, LF("「%@」によそうしたね", g.guess.label))
             }
@@ -630,7 +692,7 @@ final class WeightStore: ObservableObject {
         let now = computeBadges()
         let fresh = now.filter { !earnedBadges.contains($0) }
         earnedBadges = Array(Set(earnedBadges + now))
-        if let id = fresh.first, let badge = Badge.all.first(where: { $0.id == id }) {
+        if Feature.badges, let id = fresh.first, let badge = Badge.all.first(where: { $0.id == id }) {
             pendingCelebrations += 1
             Task {
                 try? await Task.sleep(for: .milliseconds(700))
@@ -643,11 +705,14 @@ final class WeightStore: ObservableObject {
     // MARK: - 操作
 
     /// - Parameter memo: ホームのひとことメモ。空のときは、もとのメモをそのまま残す
-    func saveToday(weight: Double, tags: [String], memo: String = "") {
+    /// - Parameter fat: 体脂肪率。nil のときは、もとの値をそのまま残す
+    func saveToday(weight: Double, tags: [String], memo: String = "", fat: Double? = nil) {
         let wasCleared = clearedWatchToday != nil
+        let firstToday = !isTodayRecorded
         var e = entries[.today] ?? WeightEntry(date: .today, weight: weight)
         e.weight = (weight * 10).rounded() / 10
         e.tags = tags
+        if let fat { e.fat = (fat * 10).rounded() / 10 }
         let trimmed = String(memo.prefix(WeightEntry.memoLimit)).trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { e.memo = trimmed }
         takePendingGuess(into: &e)
@@ -656,9 +721,9 @@ final class WeightStore: ObservableObject {
         roomMood = nil
         heroSay = nil
         homeBounce += 1
+        if firstToday { playRecordPop() }
         afterChange()
         celebrateClear(wasCleared: wasCleared)
-        AdService.shared.noteSaved()
         writeToHealth(e)
         let saved = settings.hideNumbers ? L("記録しました") : LF("%@kg を記録しました", Fmt.kg(e.weight))
         showToast(saved + guessToastSuffix)
@@ -674,7 +739,7 @@ final class WeightStore: ObservableObject {
         if e.date == .today { takePendingGuess(into: &e) }
         entries[e.date] = e
         // 自動で決まる顔と同じなら、えらび直しとしては保存しない
-        if let f = e.face, judge(e.date)?.mood == f { entries[e.date]?.face = nil }
+        if let f = e.face, judge(e.date)?.mood.stand == f.stand { entries[e.date]?.face = nil }
         if e.date == .today {
             simulateAbsent = false
             homeBounce += 1
@@ -683,7 +748,6 @@ final class WeightStore: ObservableObject {
         heroSay = nil
         afterChange()
         celebrateClear(wasCleared: wasCleared)
-        AdService.shared.noteSaved()
         writeToHealth(e)
         showToast(LF("%@を保存しました", Fmt.monthDay(e.date)))
     }
@@ -698,24 +762,18 @@ final class WeightStore: ObservableObject {
         showToast(L("記録を削除しました"))
     }
 
-    func pickTodayFace(_ mood: Mood) {
-        guard var e = entries[.today] else { return }
-        e.face = mood == judge(.today)?.mood ? nil : mood
-        entries[.today] = e
-    }
+    func pickTodayFace(_ mood: Mood) { pickFace(mood, on: .today) }
 
-    /// 「＋ 過去の日を入力」：まだ記録のない一番近い過去の日
-    func nearestMissingPastDate() -> Date {
-        for i in 1...119 {
-            let d = Date.today.adding(days: -i)
-            if entries[d] == nil { return d }
-        }
-        return Date.today.adding(days: -1)
+    /// その日の顔をえらびなおす（自動で決まる顔と同じなら、えらび直しとしては保存しない）
+    func pickFace(_ mood: Mood, on date: Date) {
+        guard var e = entries[date] else { return }
+        e.face = mood.stand == judge(date)?.mood.stand ? nil : mood
+        entries[date] = e
     }
 
     // MARK: - ごほうびの日
 
-    func isTreat(_ date: Date) -> Bool { treats[date]?.on == true }
+    func isTreat(_ date: Date) -> Bool { Feature.treat && treats[date]?.on == true }
 
     /// ごほうびの日か、その翌日
     func treatHit(_ date: Date) -> Bool { isTreat(date) || isTreat(date.adding(days: -1)) }
@@ -759,7 +817,7 @@ final class WeightStore: ObservableObject {
 
     /// 記録したときのトーストのうしろ
     private var guessToastSuffix: String {
-        guard settings.game, let g = guessResult(.today) else { return "" }
+        guard settings.guessOn, let g = guessResult(.today) else { return "" }
         return g.hit ? LF(" ・ よそうあたり！+%dpt", g.points) : L(" ・ よそうははずれ")
     }
 
@@ -826,6 +884,7 @@ final class WeightStore: ObservableObject {
     /// 飲み会・外食・ごほうびの日のあとに増えた日から、もとの体重（その前の7日平均）にもどるまで。
     /// 2週間もどらなければ、失敗にせず静かに終わる
     var watches: (done: [WatchRecord], active: WatchRecord?) {
+        guard Feature.watch else { return ([], nil) }
         // 1回の描画で何度も読むので、記録が変わるか日付が変わるまで取っておく
         let today = Date.today
         if let c = watchesCache, c.day == today { return c.value }
@@ -864,6 +923,16 @@ final class WeightStore: ObservableObject {
         }
         if let c = cur, c.start.days(to: .today) > 14 { cur = nil }
         return (done, cur)
+    }
+
+    /// 記録の演出（RecordedView が読む）。おわったら消す
+    private func playRecordPop() {
+        let key = (recordPop ?? 0) + 1
+        recordPop = key
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if recordPop == key { recordPop = nil }
+        }
     }
 
     private static let watchTags = ["飲み会", "外食"]

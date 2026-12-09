@@ -41,7 +41,7 @@ struct BackupView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 14)
-            .padding(.bottom, 110 + ads.bannerHeight)
+            .padding(.bottom, ads.scrollBottomInset)
         }
         .scrollIndicators(.hidden)
         .background(Palette.paper)

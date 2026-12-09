@@ -1,13 +1,16 @@
-# たいかん！ — App Store 掲載情報（日英併記）
+# 体重かんり — App Store 掲載情報（日英併記）
 
-作成日: 2026年11月4日（10月29日版「かわいい体重きろく」を書き直し）
-対象: iOS版「たいかん！」（ホーム画面の表示名は日本語「たいかん！」・英語「Taikan!」・`jp.jntech.kawaii-taiju-kanri` / v1.0）
+作成日: 2026年11月4日（10月29日版「かわいい体重きろく」を書き直し）／更新: 2026年12月9日（作り直したアプリに合わせて書き直し）
+対象: iOS版「体重かんり」（ホーム画面の表示名は日本語「体重かんり」・英語「Weight Care」・`jp.jntech.kawaii-taiju-kanri` / v1.0）
 
 App Store Connect にそのまま貼れる形でまとめています。コードブロックの中が貼り付ける本文です。
 
-> **今回の書き直しの方針**
-> 4.3（スパム）でリジェクトされたので、「かわいい〜」シリーズに見える言葉（名前の「かわいい」など）を外しました。
-> そのうえで、このアプリにしかない **もどるまで見守り・ごほうびの日・見ないモード** を、名前のすぐ後・プロモーションテキスト・概要の最初・審査への返信文（`体重きろく_審査対応.md`）で前に出しています。
+> **今回の書き直しの方針（2026年12月9日）**
+> 打ち出しかたを「キャラといっしょに」から **「かわいい体重記録」** に変えました（`kawaii_travel_memo` の `旅行メモ_AppStore掲載文.md` と同じ書き方）。
+> 名前の後ろに「かわいい」を検索語としておき、キャラ（ハムスター）は概要の中ほどの1段だけにしています。
+> **もどるまで見守り・ごほうびの日・キャラのタブ（なかよし度・ずかん）・メダル・体重よそうは、いまのアプリではかくしています**（`Feature`・コードとデータは残してある）。書いたままだと、ガイドライン 2.3（正確なメタデータ）でリジェクトされるので、掲載情報には書きません。
+> **4.3（スパム）について**：前に4.3でリジェクトされたとき、「かわいい〜」シリーズに見えないよう、名前から「かわいい」を外しました。今回また名前の後ろに入れるので、同じ指摘を受けるおそれがあります。
+> 返信では、名前とキャラ（ハムスター）がほかのアプリとちがうこと、いま入っている機能（目盛りの記録・かわる表情・見ないモード・Face ID でロック・ロック画面と Siri）で中身もちがうことを説明します。**`体重きろく_審査対応.md`（返信文・4.3 への返信・画面収録の流れ）も、提出前に書き直しが必要です。**
 
 > **ロケールの設定**
 > App Store Connect で **日本語** と **英語（U.S.）** の2つのローカリゼーションを作ってください。
@@ -21,19 +24,23 @@ App Store Connect にそのまま貼れる形でまとめています。コー�
 **掲載情報には、提出するビルドに実際に入っている機能だけを書いてください。** 書いてある機能がアプリにないと、ガイドライン 2.3（正確なメタデータ）でリジェクトされます。
 下の機能は SwiftUI 版に実装ずみです。ただし「実機で確認」が残っているものは、提出前に iPhone で動くのを確かめてください。
 
-| 機能                                     | 掲載している場所                                 | 実装 | 確認の状況                                       |
-| ---------------------------------------- | ------------------------------------------------ | ---- | ------------------------------------------------ |
-| もどるまで見守り                         | サブタイトル、プロモ、概要、スクショ01、審査メモ | ☑    | 実機の UI テストで通過                           |
-| ごほうびの日せんげん                     | プロモ、概要、スクショ02、審査メモ               | ☑    | 実機の UI テストで通過                           |
-| 見ないモード                             | プロモ、概要、スクショ03、審査メモ               | ☑    | 実機の UI テストで通過                           |
-| 見ないモードの長押し（そのあいだだけ見る） | 概要                                           | ☑    | シミュレータで確認。☐ 実機で触り心地を確認       |
-| Face ID でロック（初期オフ）             | 概要、キーワード                                 | ☑    | シミュレータで確認。☐ 実機で確認                 |
-| シェアカード                             | 概要、スクショ05                                 | ☑    | 実機の UI テストでカードの表示まで               |
-| ホーム画面ウィジェット                   | 概要、スクショ07                                 | ☑    | ☐ 実機で確認                                     |
-| ロック画面ウィジェット・記録コントロール | 概要、スクショ08                                 | ☑    | ☐ 実機で確認                                     |
-| Siri・ショートカット                     | 概要、スクショ08                                 | ☑    | ☐ 実機で確認                                     |
-| 体重よそう（初期オフ）                   | 概要                                             | ☑    | シミュレータで確認                               |
-| ハムスターの新キャラ・新アイコン         | スクショ全部、アイコン                           | ☑    | スクショ 01・05・08 は差し替えが必要（§8）       |
+| 機能                                       | 掲載している場所                     | 実装 | 確認の状況                                   |
+| ------------------------------------------ | ------------------------------------ | ---- | -------------------------------------------- |
+| 体重にあわせてかわる表情（9つ）・きょうのきぶん | 概要、審査メモ                     | ☑    | シミュレータの UI テストで通過               |
+| 目盛りでかんたん記録・記録したときの演出   | プロモ、概要、What's New             | ☑    | シミュレータの UI テストで通過               |
+| まえの日をスワイプでふりかえり・あとから入力 | 概要                               | ☑    | シミュレータの UI テストで通過               |
+| メモ・タグ（タグは自分で足せる）           | 概要                                 | ☑    | シミュレータの UI テストで通過               |
+| 見ないモード                               | プロモ、概要、審査メモ               | ☑    | シミュレータの UI テストで通過               |
+| 見ないモードの長押し（そのあいだだけ見る） | 概要                                 | ☑    | シミュレータで確認。☐ 実機で触り心地を確認   |
+| Face ID でロック（初期オフ）               | プロモ、概要、キーワード、審査メモ   | ☑    | シミュレータで確認。☐ 実機で確認             |
+| シェアカード                               | 概要                                 | ☑    | シミュレータの UI テストでカードの表示まで   |
+| グラフ・カレンダー（きぶんの顔も出せる）・日の詳細 | 概要                         | ☑    | シミュレータの UI テストで通過               |
+| ホーム画面ウィジェット                     | 概要                                 | ☑    | ☐ 実機で確認                                 |
+| ロック画面ウィジェット・記録コントロール   | 概要                                 | ☑    | ☐ 実機で確認                                 |
+| Siri・ショートカット                       | 概要                                 | ☑    | ☐ 実機で確認                                 |
+
+**書いてはいけない機能（いまはかくしている）**：もどるまで見守り（もやもや雲）・ごほうびの日・キャラのタブ（おへや・なかよし度・ひょうじょうずかん）・メダル・体重よそう・くらべかた／きびしめモード。
+キャラのセリフ（ひとこと）もなくしたので、「キャラが声をかけてくれる」とは書きません（おしらせの文だけは、キャラの名前で届きます）。
 
 ヘルスケア（HealthKit）連携は入れません。概要・キーワード・審査メモ・スクリーンショットにも書いていません。
 
@@ -43,12 +50,12 @@ App Store Connect にそのまま貼れる形でまとめています。コー�
 
 | 項目                   | 日本語                                                          | 英語（U.S.）                                     |
 | ---------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
-| 名前                   | たいかん！キャラといっしょに体重管理・ダイエット                | Taikan! Weight Log with a Pal                    |
-| 文字数                 | 24 / 30                                                         | 29 / 30                                          |
-| サブタイトル           | 増えても、もどるまで見守る体重記録                              | Up a bit? Buddy waits with you                   |
-| 文字数                 | 17 / 30                                                         | 30 / 30                                          |
-| キーワード文字数       | 99 / 100                                                        | 99 / 100                                         |
-| プロモーションテキスト | 100 / 170                                                       | 153 / 170                                        |
+| 名前                   | 体重かんり かわいい体重記録・ダイエット・グラフ | Weight Care: Cute Weight Log |
+| 文字数                 | 24 / 30 | 28 / 30 |
+| サブタイトル           | 毎日かんたん、カレンダーとBMIでふりかえる | Diet tracker, graph & calendar |
+| 文字数                 | 22 / 30 | 30 / 30 |
+| キーワード文字数       | 92 / 100 | 99 / 100 |
+| プロモーションテキスト | 102 / 170 | 163 / 170 |
 | カテゴリ               | 主: ヘルスケア／フィットネス / 副: ライフスタイル               | Primary: Health & Fitness / Secondary: Lifestyle |
 | 年齢レーティング       | 4+                                                              | 4+                                               |
 | 価格                   | 無料・App内課金なし・**広告あり**（AdMob のバナーと全画面広告） | Free, no in-app purchases, **with ads**          |
@@ -57,50 +64,32 @@ App Store Connect にそのまま貼れる形でまとめています。コー�
 
 ## 1. 名前（30文字）
 
-### 日本語
+App Store の名前です。ホーム画面に出る名前（体重かんり / Weight Care）とは別に決められます。
+**名前・サブタイトル・キーワードで、同じ単独語をくり返さない**のが決まりです（`体重かんり` と `体重記録` のような複合語は、別の検索語なので重複にしません）。
 
-```
-たいかん！キャラといっしょに体重管理・ダイエット
-```
+| | 日本語 | English (U.S.) |
+|---|---|---|
+| **本命** | `体重かんり かわいい体重記録・ダイエット・グラフ`（24） | `Weight Care: Cute Weight Log`（28） |
+| 代替A（読みやすさ優先） | `体重かんり｜かわいいダイエット記録とグラフ`（21） | `Weight Care: Cute Diet Tracker`（30） |
+| 代替B（日記を前に） | `体重かんり かわいい体重管理・ダイエット日記`（22） | — |
 
-24文字。`たいかん` `キャラ` `体重` `体重管理` `管理` `ダイエット` を獲得。
-
-- ホーム画面の表示名「たいかん！」で始まるので、表示名と掲載名がかけ離れているとは言われません。
-- 「たいかん」は「たいじゅうかんり」を縮めた名前です。「体感」とも読めるので、すぐ後に「体重管理」を入れて何のアプリかをはっきりさせています。
-- 前の名前にあった「かわいい」は外しました。同じアカウントの「かわいい〜」アプリと名前の型をそろえないためです。
-- 代替案：`たいかん！：キャラといっしょに体重管理`（19文字。「ダイエット」はキーワードやサブタイトルで補う）。
-
-### English (U.S.)
-
-```
-Taikan! Weight Log with a Pal
-```
-
-29文字。`Taikan` `Weight` `Log` `Pal`。
-
-表示名は「Taikan!」です（`kawaii_taiju_kanri/en.lproj/InfoPlist.strings`）。前の「Weight Buddy」は、米国ストアに「WeightBuddy: Calorie Tracker」があるため使いません。
+- 本命は「体重かんり」で始めて、`かわいい` `体重記録` `ダイエット` `グラフ` を一度に押さえます。ホーム画面の表示名と、掲載名がかけ離れているとは言われません。
+- 「体重かんり」だけでは、ほかのアプリと名前が重なって登録できないおそれがあります。後ろの語で、名前を他と区別しています。
+- 英語は `cute` を名前に入れました（旅行メモでは英語の名前から外しましたが、このアプリは「かわいい」がいちばんの売りなので入れます）。
 
 ---
 
 ## 2. サブタイトル（30文字）
 
-### 日本語
+名前で使った単独語（体重／かわいい／記録／ダイエット／グラフ、weight／care／cute／log）は使いません。
 
-```
-増えても、もどるまで見守る体重記録
-```
+| | 日本語 | English (U.S.) |
+|---|---|---|
+| **本命** | `毎日かんたん、カレンダーとBMIでふりかえる`（22） | `Diet tracker, graph & calendar`（30） |
+| 代替 | `数字を見たくない日も、ぼかして続けられる`（20） | `Easy daily weigh-ins & a diary`（30） |
 
-17文字。いちばんの差別化（もどるまで見守り）をそのまま書いています。名前と重ならない `増えても` `もどる` `見守る` `体重記録` `記録` を獲得。
-
-- 代替案：`見ないモードも。やさしい体重ダイアリー`（19文字）。
-
-### English (U.S.)
-
-```
-Up a bit? Buddy waits with you
-```
-
-30文字。代替：`Gentle weight log & diet buddy`（30文字）。
+- 日本語の本命は `毎日` `かんたん` `カレンダー` `BMI` `ふりかえる`。毎朝の記録と、あとから見返すことの両方を一文で伝えます。
+- 代替は見ないモードを前に出す案です。その場合は、キーワードに `カレンダー` を足してください。
 
 ---
 
@@ -123,195 +112,215 @@ Up a bit? Buddy waits with you
 
 検索には効きませんが、**審査なしでいつでも差し替えられます**。概要の上に出ます。
 
-### 日本語（リリース時）
+### 日本語（通年で使う本命）
 
 ```
-増えた日も、キャラがもとの体重にもどるまでいっしょに見守ってくれる体重記録アプリ。食べる日は「ごほうびの日」として先に伝えておけばOK。数字を見たくない日は、見ないモードで表情とことばだけで伝えます。
+かわいい見た目で、毎朝の体重きろくがちょっと楽しみに。目盛りをすべらせるだけでかんたんに記録して、グラフとカレンダーでふりかえり。数字を見たくない日は、ぼかしたまま続けられます。登録不要・無料で使えます。
 ```
 
-100文字。
+102文字。
 
 ### English (U.S.)
 
 ```
-Up after a night out? Buddy watches with you until you are back. Plan treat days ahead, or hide the numbers and just see Buddy's face. No sign-up needed.
+A cute weight log that makes your morning weigh-in something to look forward to. Slide to log, look back on a graph and calendar, or blur the numbers on hard days.
 ```
 
-153文字。
+163文字。
 
 ### ストック（季節・アップデート用）
 
-| 時期     | 日本語                                                                                                 | English (U.S.)                                                                            |
-| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| 年末年始 | 忘年会や帰省で増えても大丈夫。「ごほうびの日」を先に伝えておけば、キャラがもどるまで見守ってくれます。 | Holiday parties? Mark them as treat days and Buddy will wait with you until you are back. |
-| 年始     | ことしこそ、続けられる体重記録を。増えた日も責めないキャラが、毎朝いっしょにはかってくれます。         | Make this the year you keep logging. Buddy never scolds you, even on the days you go up.  |
-| 夏前     | 夏までに、ゆっくり確実に。いまのペースだと、いつごろもくひょうに届くかも教えてくれます。               | Slow and steady before summer. See when you'll reach your goal at your current pace.      |
+| 時期     | 日本語 | English (U.S.) |
+| -------- | ------ | -------------- |
+| 年末年始 | 忘年会や帰省で増えても、気にしすぎなくて大丈夫。タグとメモを残しておけば、あとでカレンダーでふりかえれます。 | Holiday parties? Tag the day and add a note, then look back on your calendar later. |
+| 年始     | ことしこそ、続けられる体重記録を。かわいい見た目と、目盛りをすべらせるだけのかんたん記録で、毎朝がちょっと楽しみに。 | Make this the year you keep logging. Cute looks and a quick slide-to-log make mornings fun. |
+| 夏前     | 夏までに、ゆっくり確実に。グラフの7日平均の線で、毎日の上下に振り回されずに進めます。 | Slow and steady before summer. The 7-day average line keeps daily swings in perspective. |
 
 ---
 
 ## 5. 概要（Description・4000文字まで）
 
-最初の3行（「さらに表示」の前）で、ほかの体重アプリとの違いを言い切ります。そのあと、差別化の3つの機能 → キャラの反応 → シェア・iPhone の機能 → 基本の記録機能、の順です。
+最初の3行（「さらに表示」の前）で、「かわいい体重記録」であることを言い切ります。
+そのあと、困りごと（数字ばかりで続かない）→ かんたんな記録 → ふりかえり → かわる表情 → 見ないモード → シェア・iPhone の機能 → 安心、の順です。最後に【こんな方におすすめです】【対応】と、ひとことでしめます（旅行メモと同じ形）。
 
 ### 日本語
 
 ```
-増えた日も、ひとりで落ちこまなくていい。
-キャラが「もとの体重にもどるまで」いっしょに見守ってくれる、体重記録アプリです。
-数字を見たくない日は、数字をかくして、表情とことばだけで伝えます。
+目盛りをすべらせて、毎朝の体重をきろく。
+グラフもカレンダーも、ぜんぶかわいい。
+「体重かんり」は、続けたくなる、かわいい体重記録アプリです。
 
-■ もどるまで見守り
-飲み会や外食のあとに増えると、ホームに「もやもや雲」のカードが出ます。
-記録を続けて、もとの体重（その前の7日平均）にもどったら「はれた！」。
-何日でもどったかが残るので、「一時的に増えただけ」が目で見てわかります。
-もどらない日が続いても、失敗あつかいにはしません。
+数字ばかりの体重アプリは、なんだか続かない。
+増えた日は、ひらくのも気が重い。
+体重かんりは、やさしい色と丸い文字、体重にあわせて表情がかわるハムスターで、毎朝の体重きろくをちょっと楽しみにしてくれます。
 
-■ ごほうびの日
-ケーキの日や飲み会の日は、前の日にキャラへ「あしたは ごほうびの日」と伝えておけます。
-その日や次の朝に増えていても、キャラはおちこまずに「たのしかった？」と受けとめて、そのまま見守ってくれます。
-食べる日を責めずに、計画できる体重記録です。
 
-■ 見ないモード
-体重の数字を見るのがつらい日に。
-数字とグラフの目もりをかくして、「きろくしたよ」「いい流れだよ」と、キャラの表情とことばだけで伝えます。
-記録はいつもどおりできます。見たいときは、ぼかした数字を長押ししているあいだだけ見られます。
+■ 毎朝かんたんにきろく
+目盛りを左右にすべらせるか、数字をタップして打ちこむだけ。
+その日はじめて記録すると、数字のまわりにハートがはじけます。
+飲み会・外食・寝不足・のんびり・運動した、のタグとメモも残せます（タグは自分で足せます）。
+体脂肪率もいっしょにきろくできます。
+
+■ まえの日も、スワイプでふりかえり
+左右にスワイプすると、きのう、おととい……と前の日の記録へ。
+記録を忘れた日も、あとから入力できます。
+「この1週間」をタップすれば、その日へすぐ移れます。
+
+■ グラフとカレンダーでふりかえる
+1週・1か月・3か月のグラフに、7日平均の線。なぞると、その日の記録が出ます。
+カレンダーには、へった日・ふえた日が色でならびます。きぶんの顔も出せます。
+日の詳細では、前後1週間の流れと、その日のメモ・タグを見返せます。
+BMI と体脂肪率、もくひょうまでの進み具合も。
 
 ■ 体重にあわせて、かわる表情
-前の7日の平均とくらべて、キャラの表情が変わります。
-減った日は「るんるん」、いちばん軽い記録を更新したら「どやっ」、少し増えた日は「こまった」。
-日々の水分の上下で表情がころころ変わらないので、続けやすさを大切にしています。
-気分に合わない日は、「きょうのきぶん」でえらびなおせます。
-飲み会・外食・寝不足・のんびり・運動した、のタグをつけると、キャラがやさしく声をかけてくれます。
+前の7日の平均とくらべて、ハムスターの表情がかわります。
+減った日は「るんるん」、いちばん軽い記録を更新したら「どやっ」、増えた日は「なきそう」。
+日々の水分の上下で表情がころころ変わらないので、増えた日も気にしすぎずに続けられます。
+気分に合わない日は、「きょうのきぶん」でえらびなおせます。名前もつけられます。
+
+■ 数字を見たくない日は、見ないモード
+体重の数字とグラフの目もりをぼかして、「いい流れだよ」「いつもどおり」とことばで伝えます。
+記録はいつもどおりできます。見たいときは、ぼかした数字を長押ししているあいだだけ見られます。
 
 ■ 数字なしでシェア
-その日のキャラが、1枚のカードになります。
-体重の数字は「のせる」を選んだときだけ。数字を出さずに、続けていることをシェアできます。
-「この日」と「1週間」の2種類、色は4つから。
+その日のハムスターが、1枚のかわいいカードになります。
+体重の数字は「のせる」を選んだときだけ。「この日」と「1週間」の2種類、色は4つから。
 
-■ iPhone でもっと手軽に
+■ ホーム画面・ロック画面・Siri
 ・ホーム画面ウィジェット（小・中）で、きょうの表情と体重、連続日数
 ・ロック画面ウィジェットと、1タップで体重の入力画面を開けるボタン
-・「たいかん！で体重をきろく」と話しかけると、Siri が何キロかを聞いて記録。ショートカットにも対応
-・決まった時間に、キャラのセリフでおしらせ
+・「体重かんりで体重をきろく」と話しかけると、Siri が何キロかを聞いて記録。ショートカットにも対応
+・決まった時間に、はかるのを忘れないようにおしらせ
 
-■ 記録とふりかえり
-・1週・1か月・3か月のグラフと、7日平均の線
-・カレンダーに、その日の顔と体重
-・日の詳細で、前後1週間の流れとメモをふりかえり
-・BMI と体脂肪率、もくひょうまでの進み具合と、いまのペースでのゴール予想
-・過去の日も、あとから入力できます
+■ 記録は、あなたの端末に
+アカウント登録もログインも不要で、記録は端末の中に保存されます。開発者のサーバーには送りません。
+Face ID でロックできます。オンのあいだは、ウィジェットと Siri でも体重の数字を出しません。
+iCloud バックアップは任意で、機種変更しても続きから使えます。CSV で書き出すこともできます。
 
-■ 続けるのが楽しくなる
-・はじめてのきろく、7日れんぞく、もくひょう達成などのメダル
-・毎日きろくするほど上がる「なかよし度」と、「ひょうじょうずかん」
-・はかる前に「ふえた？へった？」を当てる「体重よそう」（せっていでオンにしたときだけ）
-・キャラに名前をつけられます
 
-■ 安心して使える
-・アカウント登録なし。インストールしてすぐ始められます
-・記録は端末の中に保存。開発者のサーバーには送りません
-・Face ID でロックできます。オンのあいだは、ウィジェットと Siri でも体重の数字を出しません
-・iCloud に預けておけば、機種変更しても続きから（使うかどうかは選べます）
-・CSV で書き出せます
-・日本語と英語に対応
+【こんな方におすすめです】
+・かわいい見た目のアプリで、体重きろくを続けたい方
+・毎朝さっと、かんたんに記録したい方
+・グラフやカレンダーで、ゆるやかな流れを見たい方
+・体重の数字を、毎日は見たくない方
+・人に見られないように、アプリにロックをかけたい方
 
-※ 本アプリは体重の記録とふりかえりのためのものです。医療上の診断や助言は行いません。BMI やキャラのセリフは目安としてご利用ください。
+
+【対応】
+・iPhone / iOS 18.0 以降
+・日本語・英語（端末の言語に合わせて切り替わります）
+・無料でお使いいただけます（アプリ内に広告を表示します）
+
+※ 本アプリは体重の記録とふりかえりのためのものです。医療上の診断や助言は行いません。BMI は目安としてご利用ください。
+
+
+あしたの朝から、かわいく はかってみませんか。
 ```
 
-1503文字。
+1583文字。
 
 ### English (U.S.)
 
 ```
-Gone up? You don't have to feel bad alone.
-Your buddy watches with you until you're back to where you were.
-On days you'd rather not see the numbers, hide them and just see Buddy's face.
+Slide the scale to log your weight each morning.
+The graph, the calendar, all of it is cute.
+Weight Care is a cute weight log you'll actually want to keep using.
 
-■ Bounce-back watch
-Gain weight after a night out or a meal out, and a cloud card appears on the Home tab.
-Keep logging, and when you're back to your usual weight (the average of the previous 7 days), the cloud clears.
-Buddy remembers how many days it took, so you can see that the gain was only temporary.
-If it takes a while, it is never counted as a failure.
+Weight apps full of numbers are hard to stick with.
+And on days you've gone up, you'd rather not open them at all.
+Weight Care uses soft colors, rounded type and a little hamster whose face changes with your weight, so your morning weigh-in becomes something to look forward to.
 
-■ Treat days
-Having cake or a party tomorrow? Tell Buddy the day before.
-If you're up that day or the next morning, Buddy won't be upset. It asks if you had fun and waits with you until you're back.
-Plan your treat days without guilt.
 
-■ Hide my weight
-For days when seeing the number is hard.
-Hide your weight and the graph scale, and Buddy tells you how it's going in words: "Logged" "Going well"
-You can log just like usual. Want a quick look? Press and hold a blurred number to peek.
+■ Log in seconds every morning
+Slide the scale left or right, or tap the number and type it in.
+Log for the first time today and hearts pop around the number.
+Add a note and tags like Night out, Ate out, Short sleep, Lazy day or Worked out (add your own tags too).
+Log your body fat along with your weight.
+
+■ Swipe back through earlier days
+Swipe left or right to see yesterday, the day before, and so on.
+Forgot a day? Log it later.
+Tap a day in "This week" to jump straight to it.
+
+■ Look back on a graph and calendar
+Graphs for 1 week, 1 month or 3 months, with a 7-day average line. Trace the graph to see each day.
+The calendar shows down days and up days in color, and Buddy's face if you like.
+Day details show the week before and after, plus that day's notes and tags.
+BMI, body fat and progress to your goal, too.
 
 ■ Faces that change with your weight
-Buddy's face changes compared to the average of the previous 7 days.
-Down a little? "Happy." A new lightest record? "Proud." Up a little? "Uh-oh."
-Daily water swings won't keep changing the face, so it's easy to keep going.
-If the face doesn't match your mood, pick another with "Today's mood."
-Tag a day with Night out, Ate out, Short sleep, Lazy day or Worked out, and Buddy responds kindly.
+The hamster's face changes compared to the average of the previous 7 days.
+Down a little? "Happy." A new lightest record? "Proud." Up? "Teary."
+Daily water swings won't keep changing the face, so an up day is no big deal.
+If the face doesn't match your mood, pick another with "Today's mood." You can name your buddy, too.
+
+■ Hide the numbers on hard days
+Blur your weight and the graph scale, and see a few words like "Going well" or "As usual" instead.
+You can log just like usual. Want a quick look? Press and hold a blurred number to peek.
 
 ■ Share without numbers
-Turn today's Buddy into a card.
-Your weight is only shown if you choose to add it, so you can share your streak without sharing the number.
-Choose a day card or a week card, in 4 colors.
+Turn today's hamster into a cute card.
+Your weight is only shown if you choose to add it. A day card or a week card, in 4 colors.
 
-■ Made for iPhone
+■ Home Screen, Lock Screen and Siri
 • Home Screen widgets (small and medium) with today's face, weight and streak
 • Lock Screen widgets and a button that opens weight entry in one tap
-• Say "Log my weight in Taikan!" and Siri asks how much, then logs it. Works with Shortcuts
-• A reminder at the time you choose, in Buddy's words
+• Say "Log my weight in Weight Care" and Siri asks how much, then logs it. Works with Shortcuts
+• A daily reminder at the time you choose
 
-■ Look back
-• Graphs for 1 week, 1 month or 3 months, with a 7-day average line
-• A calendar with each day's face and weight
-• Day details with the week before and after, plus your notes
-• BMI, body fat, progress to your goal and when you'll get there at your current pace
-• Log past days anytime
+■ Your logs stay on your device
+No account, no sign-in. Your logs are stored on your iPhone and never sent to the developer's servers.
+Lock the app with Face ID. While it's on, widgets and Siri don't show your weight either.
+iCloud backup is optional, so a new phone can pick up where you left off. Export to CSV anytime.
 
-■ Fun that keeps you going
-• Medals for your first log, a 7-day streak, reaching your goal and more
-• A friendship level that grows the more you log, and a Face collection
-• Weight Guess: guess "up, same or down" before you step on the scale (turn it on in Settings)
-• Give your buddy a name
 
-■ Use it with peace of mind
-• No account needed. Start right after you install
-• Your logs stay on your device and are never sent to the developer's servers
-• Lock the app with Face ID. While it's on, widgets and Siri don't show your weight either
-• Back up to iCloud and pick up where you left off on a new phone (optional)
-• Export to CSV
-• Available in Japanese and English
+【Made for you if】
+• You want a cute app that makes weight logging easy to keep up
+• You'd like to log in a few seconds each morning
+• You want to see the gentle trend on a graph or calendar
+• You'd rather not see the number every day
+• You want to lock the app so no one else can see it
 
-Note: This app is for logging and looking back on your weight. It does not provide medical diagnosis or advice. Please treat the BMI and Buddy's comments as a rough guide.
+
+【Details】
+• iPhone / iOS 18.0 or later
+• English and Japanese (follows your device language)
+• Free to use (the app shows ads)
+
+Note: This app is for logging and looking back on your weight. It does not provide medical diagnosis or advice. Please treat the BMI as a rough guide.
+
+
+Why not start weighing in, the cute way, tomorrow morning?
 ```
 
-3137文字。
+3281文字。
 
 ---
 
 ## 6. キーワード（100文字）
 
-カンマ区切り・スペースなし。名前・サブタイトルの語は入れていません（`体重` `管理` `ダイエット` `記録` `キャラ` `見守る` は名前・サブタイトルで獲得ずみ）。
+カンマ区切り・スペースなし。名前・サブタイトルの単独語は入れていません。
+日本のストアは、日本語に加えて **English (U.S.) のキーワードもインデックスする**ので、両方埋めてください。
 
-### 日本語（99文字）
+### 日本語（92文字）
 
 ```
-BMI,体脂肪率,目標,減量,痩せる,習慣化,無料,ウィジェット,通知,メモ,癒し,健康,体重計,ログイン不要,振り返り,推移,平均,相棒,ハムスター,カレンダー,シェア,飲み会,リバウンド,ロック
+体重計,減量,痩せる,体脂肪率,目標,管理,日記,習慣化,無料,ウィジェット,通知,メモ,癒し,健康,ログイン不要,推移,平均,ハムスター,シェア,ロック,気分,シンプル,可愛い,簡単
 ```
 
-- 新しく入れた語：`ハムスター`（新キャラ）、`カレンダー`、`シェア`、`飲み会`・`リバウンド`（もどるまで見守りで探す人向け）、`ロック`（Face ID でロック。人に見られたくない人向け）。
+- `体重` `かわいい` `記録` `ダイエット` `グラフ`（名前）、`毎日` `かんたん` `カレンダー` `BMI`（サブタイトル）は入れていません。
+- `可愛い`（漢字）・`簡単`（漢字）は、ひらがなとは別の検索語なので入れています。`管理` も、名前の「かんり」とは別の語です。
+- `ハムスター`（キャラ）、`ロック`（人に見られたくない人向け）、`気分`（きょうのきぶん）。
 - `Face ID` は Apple の商標なので、キーワードには入れません（概要で機能を説明するのはかまいません）。
-- 外した語：`管理`（名前に入った）、`キャラクター`（名前の「キャラ」と重なる）、`シンプル`・`朝`・`リマインド`・`体型`（枠を空けるため。体型は体型の話題に触れない方針とも合わない）。
 
 ### English (U.S.)（99文字）
 
 ```
-diet,loss,lose,bmi,body,fat,goal,scale,graph,calendar,widget,habit,mood,streak,health,hamster,track
+loss,lose,bmi,body,fat,goal,scale,habit,mood,streak,health,hamster,lock,widget,journal,diary,simple
 ```
 
-- 英語の名前に `Weight` `Log` が入ったので、キーワードから `weight` `log` を外し、`diet` `hamster` `track` を入れました。
-- `kawaii` は、4.3 でリジェクトされた「かわいい〜」シリーズに見えないよう、外しました。
-- 枠が残っていないので、`lock` は入れていません。入れるなら `track` か `mood` と入れかえます。
+- `weight` `care` `cute` `log`（名前）、`diet` `tracker` `graph` `calendar`（サブタイトル）は入れていません。
+- `kawaii` は、4.3 の「かわいい〜」シリーズに見えるおそれを少しでも減らすため、入れていません。
 
 ### 使ってはいけない語（商標）
 
@@ -320,33 +329,38 @@ diet,loss,lose,bmi,body,fat,goal,scale,graph,calendar,widget,habit,mood,streak,h
 - あすけん、SmartDiet、ハミング、FiNC、カロミル、RecStyle、Yasegram、Happy Scale、WeightBuddy
 - ハローキティ、マイメロディ、サンリオ、カナヘイ、ピスケ
 - **要確認**：レコーディングダイエット（商標登録の可能性。J-PlatPat で確認するまで使わない）
-- **要確認**：たいかん！（自分のアプリ名。申請前に J-PlatPat で同じ区分の商標がないか確認）
+- **要確認**：体重かんり（自分のアプリ名。申請前に J-PlatPat で同じ区分の商標がないか確認）
 
 ---
 
 ## 7. 審査メモ（App Review Information › Notes）
 
-**メモ欄には、この文ではなく `体重きろく_審査対応.md` §1 の文を入れます**（合わせると上限の4000文字を超えるため）。ほかのアプリとの違いは、`体重きろく_審査対応.md` §3 の 4.3(a) への返信文で説明します。下の文は控えとして残しています。
+**メモ欄には `体重きろく_審査対応.md` §1 の文を入れる決まりですが、その文は「もどるまで見守り・ごほうびの日」を前提にしているので、いまのアプリには合いません。提出前に書き直してください。** 下は、いまのアプリに合わせた控えです。
+
+> **4.3（スパム）について**：前の返信では「もどるまで見守り・ごほうびの日」を、このアプリだけの機能として説明していました。いまはこの2つをかくしているので、同じ説明は使えません。
+> 4.3 へ返信するときは、いま入っている機能（体重にあわせてかわる表情ときぶんのえらびなおし、目盛りの記録、見ないモードと長押し、数字なしのシェアカード、Face ID でロックしてウィジェットと Siri でも数字をかくす、ロック画面・Siri）で、ほかのアプリとの違いを説明し直す必要があります。
 
 ```
-Thank you for reviewing Taikan!
+Thank you for reviewing Weight Care
 
-Taikan! is a weight log built around a character who responds to the user's weight in a supportive way. Its core features are original to this app and are not found in our other apps or in typical template-based weight trackers:
+Weight Care is a cute, simple weight log. A hamster character's facial expression changes with the user's weight, and the app is designed for people who find weight tracking stressful:
 
-1. "Bounce-back watch": when weight goes up after a tagged event (a night out, eating out, or a planned treat day), the app tracks the gain as a temporary "cloud" and shows how many days it took to return to the user's previous 7-day average.
-2. "Treat days": users can tell the character in advance that tomorrow is a treat day. If weight goes up that day or the next morning, the character responds gently and the return is tracked automatically.
-3. "Hide my weight": users can hide weight figures and graph scales on the main screens. The character communicates progress through facial expressions and short phrases instead.
+1. Faces that change with weight: the character's expression is based on the user's previous 7-day average, so daily water swings do not keep changing it. Users can pick a different face with "Today's mood".
+2. "Hidden" mode: users can hide weight figures and graph scales on the main screens. The character communicates progress through its face and a few words instead. Pressing and holding a blurred number shows it only while held.
+3. Share cards without numbers: the day's character becomes an image card. The weight appears only if the user turns it on.
+4. Lock with Face ID (off by default): while it is on, widgets and Siri do not show the weight either.
 
 The app also supports Home Screen and Lock Screen widgets, and Siri and Shortcuts. Weight data stays on the device, or in the user's own iCloud if they turn on iCloud Backup (optional). It is never sent to our servers or to the ad SDK.
 
 No account or login is required. To see the features:
-- "Bounce-back watch": use "+ Log a past day" to log two past days, with the second one higher and tagged "Night out". The cloud card appears on the Home tab. Log a lower weight today to see it clear.
-- "Treat days": after logging today, tap "Declare" on the treat day card on the Home tab.
-- "Hide my weight": Settings tab, under "Hidden". Press and hold a blurred number to peek.
+- Logging: on the "Logs" tab, slide the scale or tap the number, then tap "Log it". Swipe left or right, or tap the arrows next to the date, to see or log earlier days.
+- Today's mood: after logging, tap another face in the row under the weight.
+- "Hidden": Settings tab, under "Hidden". Press and hold a blurred number to peek.
+- Share card: after logging, tap "Share" on the Logs tab.
 - "Lock with Face ID" (off by default): Settings tab, under "Lock".
 ```
 
-- 機能の場所（ボタン名やタブ名）は、実際のアプリの表記に合わせて直してください。
+- 機能の場所（ボタン名やタブ名）は、実際のアプリの表記に合わせて直してください（英語のタブ名は「Logs」「Progress」「Settings」）。
 - 同じアカウントのほかのアプリとは、**キャラと名前を変えています**。配色とフォントは `kawaii_shopping_list` と同じなので、「デザインを変えた」とは書かないでください。
 
 ---
@@ -361,7 +375,7 @@ No account or login is required. To see the features:
 | 著作権                  | 2026 Jun Tsuda                 | 2026 Jun Tsuda                         |
 | 問い合わせ先            | angocat215@gmail.com           | 同左                                   |
 
-紹介ページは `web/` にあります。「たいかん！」の内容に直してありますが、手元のファイルだけです。審査に出す前に公開し、上の URL を入れてください。
+紹介ページは `web/` にあります。「体重かんり」の内容に直してありますが、手元のファイルだけです。審査に出す前に公開し、上の URL を入れてください。
 
 ### App のプライバシー（データ収集の申告）
 
@@ -375,6 +389,8 @@ Google の案内（AdMob の「Apple の App Store のデータ開示」ペー�
 | 使用状況データ（製品の操作・広告データ）    | サードパーティ広告、アナリティクス | する               | する                         |
 | 診断（クラッシュ・パフォーマンスデータ）    | アナリティクス                     | しない             | しない                       |
 
+- 広告はバナー・ネイティブ広告（ふりかえり画面の中・「広告」と表示）・全画面広告・アプリ起動広告（きょうの記録のあと、アプリにもどったとき）の4種類。どれも Google Mobile Ads SDK なので、申告の項目は変わりません。
+- ATT のダイアログの前に、アプリの説明画面（「広告についてのお願い」・ボタンは「つづける」だけ）を出します。許可を迫る言いかたや、許可しないと使えない作りにはしていません（ガイドライン 5.1.1(iv)）。
 - 体重の記録・体脂肪率・メモは、開発者も Google も受け取りません（端末の中、または本人の iCloud だけ）。「健康とフィットネス」の項目は申告しません。
 - 開発者のサーバーはありません。開発者が自分で集める情報はありません。
 - シェアカードは端末の中で画像を作り、iPhone の共有メニューに渡すだけです。開発者には送られません。
@@ -384,29 +400,31 @@ Google の案内（AdMob の「Apple の App Store のデータ開示」ペー�
 
 ### スクリーンショット（日本語・8枚、`AppStore/appstore_ja_v2`）
 
-| 順番 | 見出し                                 | 見せている画面                                                     |
-| ---- | -------------------------------------- | ------------------------------------------------------------------ |
-| 01   | ふえても大丈夫　もどるまで見守るよ     | ホーム（もやもや雲の見守りカード）。ラベルはアプリ名「たいかん！」 |
-| 02   | 食べる日は　先に伝えておけばOK         | ごほうびの日の翌朝                                                 |
-| 03   | 数字を見たくない日も　ぼかしてきろく   | 見ないモードのホーム（7日平均・もくひょう・あと・入力欄がぼかし）  |
-| 04   | 体重にあわせて　キャラがリアクション   | 表情ずかん                                                         |
-| 05   | 数字なしで　シェアできる               | シェアカード                                                       |
-| 06   | 毎日の表情が　カレンダーにならぶ       | カレンダー                                                         |
-| 07   | ホーム画面に　ウィジェットを置ける     | ホーム画面ウィジェット                                             |
-| 08   | ロック画面から　1タップで入力へ（差し替え待ち。今の画像は「1タップできろく」） | ロック画面ウィジェット                         |
+**いまの画像は、作り直す前のアプリの画面です。8枚とも撮り直しが必要です。**
+画面の作り（きろく・ふりかえり・せってい の3つのタブ、目盛りの入力など）が変わったうえ、01（もどるまで見守り）・02（ごほうびの日）・04（ひょうじょうずかん）は、いまかくしている機能です。
 
-- サイズは 1320×2868（6.9インチ）と 1206×2622（6.3インチ）。
-- **01・05・08 は、今のアプリと違うところがあるので、提出前に差し替えます。** 03 は2026年11月16日に今のアプリの画面で作り直しずみ。 05 の LINE・X・Instagram のボタンはアプリにありません。08 の「1タップできろく」は、ボタンがロックしたまま記録できるように読めます（実際は入力画面を開くボタンで、ロック解除が必要）。
-- 英語版（`AppStore/appstore_en_v2`、同じ8枚・同じ2サイズ。画像は未確認）：01 Gained a bit? Buddy waits with you／02 Planning a feast? Tell Buddy first／03 Rather not look? Log it blurred／04 A buddy that reacts to your weight／05 Share without the numbers／06 Every day’s face on your calendar／07 Put Buddy on your Home Screen／08 Log in one tap from the Lock Screen（01・05・08 は日本語と同じ理由で差し替え待ち）。画面の文言は Localizable.strings の英訳に合わせた。
-- 差し替え用の素材（アプリの画面そのまま・1320×2868・日英）：`AppStore/screens_hidden/`（見ないモードのホームとグラフ）、`AppStore/screens_lock/`（Face ID のロック画面と、せっていのロックのスイッチ）。デバッグビルドの起動引数 `--preview-shot` で撮り直せる（`Debug/PreviewTour.swift`）。
-- Face ID でロックは、いまのスクリーンショットには入っていません。入れるなら、04〜07 のどれかと入れかえるか、9枚目に足します（上限は10枚）。
+撮り直した画面（2026年12月9日・日英）は `AppStore/screens_v3/`。見出しの案と、予備の画面は `AppStore/screens_v3/README.md`。
+
+| 順番 | 見出し（案）                           | 見せる画面                                         | ファイル（`screens_v3/{ja,en}/`） |
+| ---- | -------------------------------------- | -------------------------------------------------- | --------------------------------- |
+| 01   | かわいく、かんたん　毎朝の体重きろく   | 記録したあとのきろく（大きな数字・きょうのきぶん） | `01_home-done`                    |
+| 02   | すべらせるだけで　きろくできる         | 記録の前のきろく（目盛り）                         | `02_home`                         |
+| 03   | 数字を見たくない日も　ぼかしてきろく   | 見ないモードのきろく                               | `03_hidden-home`                  |
+| 04   | 表情がかわる　かわいいカレンダー       | カレンダー（きぶんの顔を出す）                     | `04_calendar-mood`                |
+| 05   | ゆるやかな流れを　グラフでふりかえる   | ふりかえり（グラフ）                               | `05_graph`                        |
+| 06   | 数字なしで　シェアできる               | シェアカード                                       | `06_share`                        |
+| 07   | Face ID で　ロックできる               | ロック画面                                         | `07_lock`                         |
+| 08   | ホーム画面にも　キャラを置ける         | ホーム画面ウィジェット                             | `08_widget`                       |
+
+- サイズは 1320×2868（6.9インチ）と 1206×2622（6.3インチ）。英語版（`AppStore/appstore_en_v2`）も同じ8枚を `--lang en` で撮る。
+- 前の画像の注意（05 の LINE・X・Instagram のボタンはアプリにない、08 の「1タップできろく」はロックしたまま記録できるように読める）は、撮り直すときも気をつける。
 
 ### プレビュー動画・ヘッダ画像
 
 | 素材                                                                              | 状態                                                       |
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| プレビュー動画（`AppStore/preview/out/preview_ja.mp4` / `preview_en.mp4`）        | 新キャラ・新名前で撮り直しずみ（2026年11月4日）            |
-| プロダクトページのヘッダ（`AppStore/header/out/ja/header.png` / `en/header.png`） | 新キャラ・「もどるまで見守り」の絵で作り直しずみ（2026年11月5日）。見出しはサブタイトルと同じ意味 |
+| プレビュー動画（`AppStore/preview/out/preview_ja.mp4` / `preview_en.mp4`）        | **撮り直しが必要**。作り直す前の画面で、もどるまで見守りなども映っている |
+| プロダクトページのヘッダ（`AppStore/header/out/ja/header.png` / `en/header.png`） | 作り直し済み（2026年12月9日）。きぶんの顔の列と「毎朝の体重を、かんたんに記録」／「Log your weight, simply」。左右にきょうの体重・カレンダーのカード（`AppStore/header/make_header.py`） |
 
 ---
 
@@ -414,46 +432,56 @@ Google の案内（AdMob の「Apple の App Store のデータ開示」ペー�
 
 | 書いている数・名前（審査メモは §7 と `体重きろく_審査対応.md`） | 場所                                                                                                            |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| たいかん！（名前）・Taikan!（英語名）               | 名前、キーワードの注記、審査メモ、`InfoPlist.strings`、紹介ページ、スクリーンショット01、シェアカードの下の文字 |
-| もどるまで見守り（7日平均にもどる・何日で）         | サブタイトル、プロモ、概要、審査メモ、スクショ01                                                                |
-| ごほうびの日                                        | プロモ、概要、審査メモ、スクショ02、プロモのストック（年末年始）                                                |
+| 体重かんり（名前）・Weight Care（英語名）               | 名前、キーワードの注記、審査メモ、`InfoPlist.strings`、紹介ページ、シェアカードの下の文字 |
+| かわいい（名前の後ろ・概要の最初・プロモ）          | 名前、プロモ、概要、審査メモ、スクショ01、紹介ページ                                                            |
+| かわる表情（7日平均とくらべる・きょうのきぶん）     | 概要、審査メモ、スクショ04、紹介ページ                                                                          |
+| 表情の名前（るんるん・どやっ・なきそう）            | 概要                                                                                                            |
+| 目盛りの記録・ハートの演出                          | プロモ、概要、What's New、スクショ01・02                                                                        |
 | 見ないモード（長押しで見られる）                    | プロモ、概要、審査メモ、スクショ03                                                                              |
-| Face ID でロック（ウィジェット・Siri も数字をかくす） | 概要、キーワード、審査メモの控え、App のプライバシーの注記                                                    |
-| かわる表情                                          | 概要、スクショ04、紹介ページ                                                                                    |
-| タグ5つ（飲み会・外食・寝不足・のんびり・運動した） | 概要                                                                                                            |
+| Face ID でロック（ウィジェット・Siri も数字をかくす） | プロモ、概要、キーワード、審査メモ、App のプライバシーの注記、スクショ07                                      |
+| タグ5つ（飲み会・外食・寝不足・のんびり・運動した）・自分で足せる | 概要                                                                                             |
 | 1週・1か月・3か月                                   | 概要                                                                                                            |
-| メダル（7日れんぞく・もくひょう達成）               | 概要                                                                                                            |
-| ウィジェット（小・中）・ロック画面・Siri            | 概要、キーワード、審査メモ、スクショ07・08                                                                      |
-| シェアカード（この日・1週間・色4つ）                | 概要、スクショ05                                                                                                |
-| 体重よそう（初期オフ）                              | 概要                                                                                                            |
-| アカウント登録なし・端末の中に保存                  | 概要、プロモ、審査メモ、App のプライバシー                                                                      |
+| ウィジェット（小・中）・ロック画面・Siri            | 概要、キーワード、審査メモ、スクショ08                                                                          |
+| シェアカード（この日・1週間・色4つ）                | 概要、審査メモ、スクショ06                                                                                      |
+| アカウント登録なし・端末の中に保存                  | 概要、審査メモ、App のプライバシー                                                                              |
 | 課金なし・広告あり                                  | 早見表の価格、カテゴリの注記、App のプライバシー、紹介ページ                                                    |
 
 ---
 
-## 10. このバージョンの最新情報（What's New・v1.1）
+## 10. このバージョンの最新情報（What's New）— 初回リリース（v1.0）
 
-App Store Connect の「このバージョンの最新情報」に貼る本文です（4000文字まで）。
-v1.1 で足した機能（Face ID でロック・見ないモードの長押し）だけを書いています。
+いまのビルドは v1.0（`MARKETING_VERSION = 1.0`）で、まだ公開していません。はじめての版なので、下の文を入れます。
 
 ### 日本語
 
 ```
-・Face ID でロックできるようになりました
-せってい › ロック でオンにすると、アプリを開くたびに Face ID で本人か確かめます（うまくいかないときはパスコードで開けます）。
-オンのあいだは、ウィジェットと Siri でも体重の数字を出しません。
+はじめまして。「体重かんり」の最初のバージョンです。
+目盛りをすべらせるだけで毎朝の体重をきろくして、グラフとカレンダーでふりかえれます。
+数字を見たくない日は見ないモード、人に見られたくないときは Face ID でロックも。
 
-・見ないモードで、長押しで数字を見られるようになりました
-ぼかした数字を長押ししているあいだだけ、体重が見られます。指をはなすと、またかくれます。
+感想や「こんな機能がほしい」があれば、ぜひお聞かせください。
 ```
 
 ### English (U.S.)
 
 ```
-• Lock with Face ID
-Turn it on in Settings › Lock, and Taikan! asks for Face ID each time you open it (you can use your passcode if Face ID doesn't work).
-While it's on, widgets and Siri don't show your weight either.
+Hello! This is the first release of Weight Care, a cute weight log.
+Slide the scale to log your weight each morning, and look back on a graph and calendar.
+Hide the numbers on hard days, or lock the app with Face ID.
 
-• Peek in Hide my weight
-Press and hold a blurred number to see your weight. Let go, and it's hidden again.
+If you have thoughts or requests, we'd love to hear them.
 ```
+
+---
+
+## 11. 貼り付ける前のチェック
+
+- [ ] 名前・サブタイトル・キーワードで、**同じ単独語をくり返していない**か（複合語は別の検索語なので可）
+- [ ] 日本語・英語とも、**3つの欄の文字数をできるだけ使い切っている**か
+- [ ] 英語（U.S.）のローカリゼーションを作り、**英語のキーワード欄も埋めた**か
+- [ ] 概要に書いた機能が**すべて入っている**か（もどるまで見守り・ごほうびの日・キャラのタブ・メダル・体重よそうは書かない）
+- [ ] 「キャラが声をかけてくれる」など、**なくしたセリフを書いていない**か
+- [ ] 「無料」と書くところで、**広告を出すことにふれている**か
+- [ ] 「1タップで記録」と書いていないか（ロック画面のボタンは入力画面を開くだけ）
+- [ ] プライバシーポリシーの URL を用意したか（紹介ページ `web/` の `#privacy`）
+- [ ] App のプライバシーで、**広告 SDK が集める識別子・使用状況データ**を申告したか

@@ -64,18 +64,30 @@ private struct BannerViewContainer: UIViewRepresentable {
     final class Coordinator: NSObject, BannerViewDelegate {
         private let height: Binding<CGFloat>
         weak var banner: BannerView?
-        private var observer: NSObjectProtocol?
+        private var observers: [NSObjectProtocol] = []
+        /// 一度でも読み込めたか（読み込めたあとの入れかえは、AdMob の管理画面の「自動更新」に任せる）
+        private var loaded = false
+        private var failures = 0
+        private var retryTask: Task<Void, Never>?
 
         init(height: Binding<CGFloat>) { self.height = height }
 
         deinit {
-            if let observer { NotificationCenter.default.removeObserver(observer) }
+            observers.forEach { NotificationCenter.default.removeObserver($0) }
+            retryTask?.cancel()
         }
 
         func observe() {
-            observer = NotificationCenter.default.addObserver(forName: .adMobDidInitialize, object: nil, queue: .main) { [weak self] _ in
+            observers.append(NotificationCenter.default.addObserver(forName: .adMobDidInitialize, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.load() }
-            }
+            })
+            // 前面にもどったとき、まだ読み込めていなければ読みなおす（待ち時間は飛ばしてよい）
+            observers.append(NotificationCenter.default.addObserver(forName: .adsShouldRefresh, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, !self.loaded else { return }
+                    self.load()
+                }
+            })
             // すでに初期化が済んでいたら（タブを切りかえて作り直したときなど）すぐ読む
             // （作っている途中に高さを変えないよう、次の周回で）
             if ConsentManager.shared.isStarted { DispatchQueue.main.async { [weak self] in self?.load() } }
@@ -83,17 +95,29 @@ private struct BannerViewContainer: UIViewRepresentable {
 
         private func load() {
             guard let banner else { return }
+            retryTask?.cancel()
             banner.rootViewController = UIApplication.shared.topViewController()
             banner.load(Request())
         }
 
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            loaded = true
+            failures = 0
             height.wrappedValue = AdBannerView.size.size.height
         }
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
-            AdLog.error("バナー広告の読み込みに失敗", error)
+            // 在庫切れや通信のゆれで失敗しても、時間をあけて読みなおす（読みなおさないと、その起動中は出ない）
+            failures += 1
+            let wait = AdRetry.delay(afterFailures: failures)
+            AdLog.error("バナー広告の読み込みに失敗（\(failures)回目・\(Int(wait))秒後に読みなおす）", error)
+            loaded = false
             height.wrappedValue = 0
+            retryTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(wait))
+                guard !Task.isCancelled else { return }
+                self?.load()
+            }
         }
     }
 }

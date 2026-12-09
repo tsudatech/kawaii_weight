@@ -451,12 +451,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = kawaii_taiju_kanri/kawaii_taiju_kanri.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = TGF4E76D8F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "たいかん！";
+				INFOPLIST_KEY_CFBundleDisplayName = "体重かんり";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "アプリを開くときに、Face ID で本人か確かめるために使います。";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "シェア用の体重カードを写真に保存するために使います。";
@@ -470,7 +470,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.jntech.kawaii-taiju-kanri";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -490,12 +490,12 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = kawaii_taiju_kanri/kawaii_taiju_kanri.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_TEAM = TGF4E76D8F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "たいかん！";
+				INFOPLIST_KEY_CFBundleDisplayName = "体重かんり";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "アプリを開くときに、Face ID で本人か確かめるために使います。";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "シェア用の体重カードを写真に保存するために使います。";
@@ -509,7 +509,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "jp.jntech.kawaii-taiju-kanri";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -531,7 +531,7 @@
 				DEVELOPMENT_TEAM = TGF4E76D8F;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KawaiiWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "たいかん！";
+				INFOPLIST_KEY_CFBundleDisplayName = "体重かんり";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -560,7 +560,7 @@
 				DEVELOPMENT_TEAM = TGF4E76D8F;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = KawaiiWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "たいかん！";
+				INFOPLIST_KEY_CFBundleDisplayName = "体重かんり";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

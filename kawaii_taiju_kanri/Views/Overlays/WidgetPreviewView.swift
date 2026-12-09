@@ -9,8 +9,6 @@ import SwiftUI
 
 struct WidgetPreviewView: View {
     @EnvironmentObject private var store: WeightStore
-    /// 下へスワイプしているときのずれ
-    @State private var swipe: CGFloat = 0
 
     private let gridGap: CGFloat = 14
     private let rowGap: CGFloat = 18
@@ -33,14 +31,14 @@ struct WidgetPreviewView: View {
                     HStack(alignment: .top, spacing: gridGap) {
                         appIcon(L("カメラ"), col)
                         appIcon(L("天気"), col)
-                        label(L("たいかん！（小）"))
+                        label(L("体重かんり（小）"))
                             .frame(width: col * 2 + gridGap)
                             .offset(y: -12)
                     }
                     Color.clear.frame(height: 0)
-                    mediumWidget(mood: ts.mood, line: ts.line ?? ts.mood.lines[0])
+                    mediumWidget(mood: ts.mood)
                         .frame(height: geo.size.width / 2.15)
-                    label(L("たいかん！（中）"))
+                    label(L("体重かんり（中）"))
                         .frame(maxWidth: .infinity)
                         .padding(.top, -12)
                     HStack(alignment: .top, spacing: gridGap) {
@@ -53,7 +51,7 @@ struct WidgetPreviewView: View {
                                 .background(RoundedRectangle(cornerRadius: 15).fill(LinearGradient(colors: [Palette.faceBG, Palette.cheek], startPoint: UnitPoint(x: 0.35, y: 0), endPoint: UnitPoint(x: 0.65, y: 1))))
                                 .clipShape(RoundedRectangle(cornerRadius: 15))
                                 .shadow(color: Palette.ink.opacity(0.4), radius: 5, y: 4)
-                            label(L("たいかん！"))
+                            label(L("体重かんり"))
                         }
                         .frame(width: col)
                         appIcon(L("ミュージック"), col)
@@ -62,7 +60,7 @@ struct WidgetPreviewView: View {
             }
             // .sbNote
             HStack(spacing: 10) {
-                Text(L("ホーム画面の何もないところを長押し →「編集」→「ウィジェットを追加」から「たいかん！」をえらんでね"))
+                Text(L("ホーム画面の何もないところを長押し →「編集」→「ウィジェットを追加」から「体重かんり」をえらんでね"))
                     .font(.ui(12))
                     .lineHeight(1.6, size: 12)
                     .foregroundStyle(.white)
@@ -79,7 +77,7 @@ struct WidgetPreviewView: View {
             .background(RoundedRectangle(cornerRadius: 18).fill(Palette.ink.opacity(0.78)))
         }
         .padding(.horizontal, 22)
-        .padding(.top, 24)
+        .padding(.top, DevicePreviewView.topSpace)
         .padding(.bottom, 30)
         .ignoresSafeArea(.container, edges: .bottom)
         .background(
@@ -89,19 +87,6 @@ struct WidgetPreviewView: View {
                 .init(color: Color(hex: 0xCFE7E4), location: 1),
             ], startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1))
             .ignoresSafeArea()
-        )
-        .offset(y: swipe)
-        // 下へスワイプで閉じる
-        .gesture(
-            DragGesture(minimumDistance: 10, coordinateSpace: .global)
-                .onChanged { swipe = max(0, $0.translation.height) }
-                .onEnded { v in
-                    if v.translation.height > 140 || v.predictedEndTranslation.height > 360 {
-                        store.showWidgetPreview = false
-                    } else {
-                        withAnimation(.slide) { swipe = 0 }
-                    }
-                }
         )
     }
 
@@ -146,14 +131,14 @@ struct WidgetPreviewView: View {
     }
 
     /// .wdg.m
-    private func mediumWidget(mood: Mood, line: String) -> some View {
+    private func mediumWidget(mood: Mood) -> some View {
         let name = store.characterName.isEmpty ? L("キャラ") : store.characterName
         let pts = store.points(lastDays: 7)
         return widgetCard {
             HStack(spacing: 10) {
                 Image(mood.largeAsset).resizable().scaledToFit().frame(width: 96, height: 96)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(LF("%1$@「%2$@」", name, String(line.prefix(16)))).font(.ui(10)).foregroundStyle(Palette.inkSoft).lineLimit(1)
+                    Text(store.isTodayRecorded ? LF("%1$@は「%2$@」", name, mood.label) : L("まだはかってないよ")).font(.ui(10)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("\(Text(store.latestWeight.map { Fmt.kg($0) } ?? "—").font(.num(26)))\(Text("kg").font(.num(12)))")
                             .hiddenNumber()

@@ -118,9 +118,6 @@
 "前後1週間" = "Week before & after";
 "この日を●で表示" = "● marks this day";
 "この日のこと" = "About this day";
-"タグもメモもない日だよ。「編集」から書きこめるよ" = "No tags or notes. Add some with “Edit”";
-"これより後の記録はないよ" = "No later logs";
-"これより前の記録はないよ" = "No earlier logs";
 "からだのうつりかわり" = "How your body changes";
 "グラフ" = "Graph";
 "体重" = "Weight";
@@ -129,18 +126,10 @@
 "3か月" = "3M";
 "7日平均" = "7-day avg";
 "もくひょう" = "Goal";
-"へいきん" = "Average";
-"この期間の変化" = "Change";
-"いい流れ！" = "Nice trend!";
-"ここから巻き返そ" = "Let’s turn it around";
 "いちばん軽い" = "Lightest";
-"さいしんが最軽量！" = "Latest is the lightest!";
-"更新をめざそう" = "Aim for a new low";
 "いちばん重い" = "Heaviest";
-"差は %@kg" = "Range %@kg";
 "身長 %dcm で計算" = "Based on %dcm height";
 "体重をきろくすると計算するよ" = "Calculated once you log your weight";
-"%1$@（最新 %2$@kg）" = "%1$@ (latest %2$@kg)";
 "体脂肪率（さいしん）" = "Body fat (latest)";
 "やせぎみ" = "Underweight";
 "ふつう" = "Normal";
@@ -149,37 +138,20 @@
 "カレンダー" = "Calendar";
 "前の月" = "Previous month";
 "次の月" = "Next month";
-"日付をタップすると、その日のようすが見られるよ（記録がない日は入力できるよ）。赤い点はタグ付きの日" = "Tap a date to see that day (or log it if it’s empty). Red dots mark tagged days";
 "%@ %@kg" = "%@ %@kg";
 "%@ 未記録" = "%@ not logged";
 "きろく" = "Logs";
 "デモ：3日ぶりにアプリを開いた状態を再現しています" = "Demo: showing the app as if opened after 3 days";
 "もどす" = "Undo";
-"さいきん2週間" = "Last 2 weeks";
-"くわしくはグラフタブへ" = "More in the Graph tab";
 "はじめての記録だよ" = "Your first log";
 "記録を修正" = "Edit log";
-"きょうのきぶん" = "Today’s mood";
-"よこにスクロールしてえらべるよ" = "Scroll sideways to pick";
 "あと" = "To go";
 "きょうの体重" = "Today’s weight";
 "まだ記録してないよ" = "Not logged yet";
 "きょうのこと" = "About today";
-"体脂肪・メモ ›" = "Body fat & note ›";
 "きろくする" = "Log it";
 "スタート" = "Start";
 "ゴール" = "Goal";
-"おうえんメッセージ（タップで次のメッセージ）" = "Cheer message (tap for the next one)";
-"はじめての記録が、スタート地点になるよ" = "Your first log becomes your starting point";
-"もくひょうは %@kg。いっしょにがんばろうね" = "Your goal is %@kg. Let’s do it together";
-"%1$@kg → %2$@kg、%3$@kg へったよ" = "%1$@kg → %2$@kg, down %3$@kg";
-"あと %@kg。ゆっくり確実にいこうね" = "%@kg to go. Slow and steady";
-"このペースだと %1$@ごろゴールできそう（週 %2$@kg ペース）" = "At this pace, you’ll reach it around %1$@ (%2$@kg a week)";
-"あと %@kg。ペースはゆっくりでOK、続けることが大事だよ" = "%@kg to go. Slow is fine. Keeping at it is what counts";
-"りれき" = "History";
-"＋ 過去の日を入力" = "+ Log a past day";
-"まだきろくがないよ。\n上のカードから、きょうの体重をきろくしてね" = "No logs yet.\nLog today’s weight with the card above";
-"タップすると、その日のようすが見られるよ" = "Tap to see that day";
 "はじめまして！" = "Nice to meet you!";
 "まいにちの体重を\nいっしょにきろくしよう" = "Let’s log your weight\ntogether every day";
 "朝いちばんに体重計にのって、ここにきろくしてね。増えた日も減った日も、ちゃんとそばにいるよ。" = "Step on the scale first thing in the morning and log it here. Up or down, I’ll be right by your side.";
@@ -209,7 +181,6 @@
 "アプリにもどる" = "Back to app";
 "さいしん" = "Latest";
 "まだはかってないよ" = "Not weighed yet";
-"%1$@「%2$@」" = "%1$@: “%2$@”";
 "修正を保存" = "Save changes";
 "この日をきろくする" = "Log this day";
 "もう一度おすと削除します" = "Tap again to delete";
@@ -227,14 +198,12 @@
 "0.1% 増やす" = "Increase by 0.1%";
 "ひとことメモ" = "Quick note";
 "例：友だちと焼肉" = "e.g. BBQ with friends";
-"ホーム" = "Home";
 "せってい" = "Settings";
 "じぶん好みに" = "Make it yours";
 "このアプリについて" = "About";
 "バージョン" = "Version";
 "きょうもおつかれさま" = "Great work today";
 "からだ" = "Body";
-"キャラのはんてい" = "Buddy’s reactions";
 "「7日平均」だと、日々の水分の上下で表情がころころ変わらないよ。きびしめモードでは 0.3kg 増えただけで「なきそう」になるよ" = "With “7-day avg”, daily water swings won’t keep changing the face. In strict mode, gaining just 0.3kg makes Buddy teary";
 "くらべかた" = "Compare to";
 "7日平均とくらべるよ（やさしめ）" = "Comparing to the 7-day avg (gentle)";
@@ -243,10 +212,7 @@
 "通知の時間" = "Reminder time";
 "通知をためす" = "Test notification";
 "3びょう後に、キャラのセリフで届くよ" = "Arrives in 3 seconds, in Buddy’s words";
-"ホーム画面ウィジェット" = "Home Screen widget";
 "きょうの表情と体重が見られるよ" = "See today’s face and weight";
-"ふきだしでしゃべる" = "Speech bubbles";
-"ふわふわ動く" = "Gentle motion";
 "データ" = "Data";
 "CSVで書き出す" = "Export as CSV";
 "まだ記録がないよ" = "No logs yet";
@@ -342,15 +308,9 @@
 "のんびり" = "Lazy day";
 "運動した" = "Worked out";
 "スキップ" = "Skip";
-"体重の変化に合わせて、キャラの表情が変わるよ。タップするとおしゃべりするよ。" = "Buddy’s face changes with your weight. Tap Buddy to chat.";
-"毎朝ここに体重を入れて「きろくする」をおしてね。タグで、その日のことも残せるよ。" = "Each morning, enter your weight here and tap “Log it”. Tags let you note what the day was like.";
-"グラフ・キャラ・せっていは、ここから見られるよ。" = "Find Graph, Buddy and Settings down here.";
-"1週・1か月・3か月で、体重のうつりかわりを見られるよ。グレーの線は7日平均だよ。" = "See how your weight changes over 1 week, 1 month or 3 months. The gray line is the 7-day average.";
-"期間の平均や、いちばん軽い日・重い日がひとめでわかるよ。" = "See the average, lightest and heaviest at a glance.";
 "キャラに名前をつけてあげてね。タップするとおしゃべりするよ。" = "Give Buddy a name. Tap Buddy to chat.";
 "毎日きろくすると、なかよし度が上がっていくよ。" = "Log every day to grow your friendship.";
 "身長ともくひょう体重は、ここでいつでも変えられるよ。" = "Change your height and goal weight here anytime.";
-"キャラが表情を決めるときの、くらべかたを変えられるよ。" = "Choose what Buddy compares against to pick a face.";
 "案内をもう一度見る" = "Show tips again";
 "各タブのはじめての案内を、未読にもどすよ" = "Marks each tab’s first-time tips as unseen";
 "iCloud" = "iCloud";
@@ -406,13 +366,13 @@
 "「きょうのこと」のタグ・%dこ" = "Tags for “About today” · %d";
 "タグの名前は%d文字までだよ" = "Tag names can be up to %d characters";
 
-/* たいかん！：見守り・ごほうびの日・見ないモード・れんけい・シェア・よそう */
-"たいかん！" = "Taikan!";
-"たいかん！（小）" = "Taikan! (S)";
-"たいかん！（中）" = "Taikan! (M)";
-"たいかん" = "Taikan";
+/* 体重かんり：見守り・ごほうびの日・見ないモード・れんけい・シェア・よそう */
+"体重かんり" = "Weight Care";
+"体重かんり（小）" = "Weight Care (S)";
+"体重かんり（中）" = "Weight Care (M)";
+"体重かんり:ハッシュタグ" = "WeightCare";
 "%1$@ ・ #%2$@" = "%1$@ · #%2$@";
-"ホーム画面の何もないところを長押し →「編集」→「ウィジェットを追加」から「たいかん！」をえらんでね" = "Touch and hold an empty spot on the Home Screen → “Edit” → “Add Widget”, then choose “Taikan!”";
+"ホーム画面の何もないところを長押し →「編集」→「ウィジェットを追加」から「体重かんり」をえらんでね" = "Touch and hold an empty spot on the Home Screen → “Edit” → “Add Widget”, then choose “Weight Care”";
 "ごほうびの日、たのしかった？もどるまで見守るね" = "Treat day, was it fun? I’ll watch until you’re back";
 "もやもや、はれたよ！%@でもとにもどったね" = "The cloud cleared! Back to normal in %@";
 "ふえたけど、よそうはあたり！さすがだね" = "Up, but your guess was right! Nice one";
@@ -541,9 +501,6 @@
 "シェア" = "Share";
 "ヘルスケア" = "Health";
 "ヘルスケアから体重を読みこむ" = "Load weight from Health";
-"もう少し" = "a little";
-"数字はかくしているよ。このままのペースでいこうね" = "Numbers are hidden. Keep up this pace";
-"🍰ごほうび" = "🍰Treat";
 "はかる前に、まえの記録より「ふえた・おなじ・へった」を当てるゲーム。±0.1kg までは「おなじ」。あたると 10pt、キャラとちがうよそうで当てると +5pt" = "Before weighing in, guess “up, same, or down” from your last log. Within ±0.1kg counts as “same”. A right guess earns 10pt, or +5pt more if Buddy guessed differently";
 "はらした もやもや" = "Clouds cleared";
 "%1$dこ・さいそく %2$@" = "%1$d · fastest %2$@";
@@ -562,32 +519,24 @@
 "はかる前に「ふえた・おなじ・へった」を当てるゲーム" = "Guess “up, same, or down” before weighing in";
 "体重よそうをオンにしました。ホームに出るよ" = "Weight Guess is on. See it on Home";
 "体重よそうをオフにしました" = "Weight Guess is off";
-"数字を見たくない日に。体重はぼかして、キャラの表情とことばだけで伝えるよ。記録はいつもどおりできるよ。ぼかした数字を長押ししているあいだだけ見られるよ" = "For days you’d rather not see numbers. Your weight is blurred, and Buddy lets you know with faces and words. Logging works as usual. Press and hold a blurred number to peek";
 "体重の数字をかくす" = "Hide my weight";
 "体重の数字をかくしました" = "Your weight is hidden";
 "数字を表示します" = "Showing numbers";
 "iPhone とのれんけい" = "iPhone features";
 "ヘルスケアと同期" = "Sync with Health";
 "体重計アプリの記録を読みこみ、ここでの記録も書きこむよ" = "Reads logs from scale apps and saves your logs here too";
-"ロック画面ウィジェット" = "Lock Screen widgets";
-"ロック画面で見られて、1タップで体重入力へ" = "Check at a glance and jump to weight entry in one tap";
-"Siri・ショートカット" = "Siri & Shortcuts";
-"「Hey Siri、%@で体重をきろく」" = "“Hey Siri, log my weight in %@”";
 
 // アプリのロック（Store/AppLock.swift）
-"ロック" = "Lock";
 "%@でロック" = "Lock with %@";
 "開くたびに本人か確かめるよ" = "Confirms it’s you each time you open the app";
-"オンのあいだは、ウィジェットとSiriでも体重の数字を出さないよ" = "While this is on, widgets and Siri don’t show your weight either";
 "パスコード" = "Passcode";
 "パスコードが設定されていないので使えないよ" = "Not available because this iPhone has no passcode";
 "%@でロックするよ" = "The app will now lock with %@";
 "ロックをオフにしました" = "Lock turned off";
 "記録を見るために、本人か確かめます" = "Confirm it’s you to see your logs";
-"ロックしています" = "Taikan! is locked";
+"ロックしています" = "Weight Care is locked";
 "記録を見るには、本人か確かめてね" = "Confirm it’s you to see your logs";
 "%@で開く" = "Unlock with %@";
-"グラフ・せっていは、ここから見られるよ。" = "Find Graph and Settings down here.";
 
 /* ごほうび（メダル）の一覧・せっていのキャラの名前 */
 "閉じる" = "Close";
@@ -595,5 +544,98 @@
 "あと%1$d日で「%2$d日れんぞく」" = "%1$d more to a %2$d-day streak";
 "もらったメダル %1$d / %2$d" = "Medals: %1$d / %2$d";
 "ごほうびのメダルを見る" = "Shows your reward medals";
-"毎日つづけると、ここの日数がふえていくよ。押すと、もらったメダルが見られるよ。" = "Log every day and this streak keeps growing. Tap it to see your medals.";
 "オンにすると、ホームの体重入力に「よそう」が出るよ。あたるとポイントがたまるよ" = "Turn it on to see “Guess” on Home before you log. Guess right to earn points.";
+
+/* きろく・ふりかえり・日の詳細・せってい（モック taikan-mock-a.html に合わせて作り直し） */
+"くわしく ›" = "Details ›";
+"体重の目盛り" = "Weight scale";
+"きぶん：%@" = "Mood: %@";
+"メモはありません" = "No notes";
+"ふりかえり" = "Progress";
+"グラフをなぞると、その日の記録が出るよ" = "Slide along the graph to see each day";
+"この1週間の変化" = "Change this week";
+"この1か月の変化" = "Change this month";
+"この3か月の変化" = "Change in 3 months";
+"%@でもとの体重にもどったよ" = "Back to your usual weight in %@";
+"もとの体重にもどったら はれるよ" = "Clears up once you're back to your usual weight";
+"もとの %1$@kg まで あと %2$@kg" = "%2$@kg to go to your usual %1$@kg";
+"☀ もどるまで見守り" = "☀ Until you're back";
+"☁ もどるまで見守り" = "☁ Until you're back";
+"🍰 ごほうび" = "🍰 Treat";
+"7日平均から " = "vs 7-day avg ";
+"日の詳細 ›" = "Day details ›";
+"日をタップすると、その日の記録が出るよ" = "Tap a day to see its log";
+"この月の平均" = "Monthly avg";
+"記録した日" = "Days logged";
+"先月から" = "vs last month";
+"まえの記録と " = "Same as last time: ";
+"まえの記録から " = "From last log ";
+"メモあり" = "Note";
+"体脂肪率" = "Body fat";
+"＋ メモ・タグ" = "+ Notes & tags";
+"飲み会・運動した など" = "Drinks, Workout, and more";
+"・" = " · ";
+"ふりかえりを見る" = "See progress";
+"🍰 あしたは ごほうびの日（とりけす）" = "🍰 Tomorrow is a treat day (undo)";
+"🍰 あしたは ごほうびの日にする ›" = "🍰 Make tomorrow a treat day ›";
+"メモ・タグ" = "Notes & tags";
+"かんりょう" = "Done";
+"毎朝、目盛りを左右にすべらせて体重を合わせてね。−／＋や、数字をタップして打ちこむこともできるよ。" = "Each morning, slide the scale to your weight. You can also use − / + or tap the number to type it.";
+"飲み会・運動したなどのタグや、ひとことメモもつけられるよ。" = "Add tags like Drinks or Workout, or a quick note.";
+"毎日つづけると、ここの日数がふえていくよ。" = "Log every day and this streak keeps growing.";
+"ふりかえり・せっていは、ここから見られるよ。" = "Find Progress and Settings down here.";
+"1週・1か月・3か月で、体重のうつりかわりを見られるよ。グラフをなぞると、その日の記録が出るよ。" = "See your weight over 1 week, 1 month or 3 months. Slide along the graph to see each day.";
+"カレンダーに切りかえると、日ごとの記録が見られるよ。" = "Switch to Calendar to see each day's log.";
+"プライバシー" = "Privacy";
+"見ないモードは、数字を見たくない日に。体重はぼかして、ことばで伝えるよ。ぼかした数字を長押ししているあいだだけ見られるよ。ロックがオンのあいだは、ウィジェットとSiriでも体重の数字を出さないよ" = "Hide my weight is for days you'd rather not see numbers. Your weight is blurred and shown in words. Press and hold a blurred number to peek. While Lock is on, widgets and Siri don't show your weight either.";
+
+/* Widget & Siri preview */
+"ウィジェット・Siri" = "Widgets & Siri";
+"ホーム画面・ロック画面・Siri のみため" = "See how they look on the Home Screen, Lock Screen and Siri";
+"ホーム画面" = "Home Screen";
+"ロック画面" = "Lock Screen";
+"Siri" = "Siri";
+
+/* After logging: today's mood */
+
+/* Log: this week */
+"ふりかえり ›" = "Progress ›";
+"まだ" = "Not yet";
+
+/* Log: today's mood (no speech lines) */
+"きょうのきぶん：%@" = "Today's mood: %@";
+"じぶんでえらんだよ" = "You picked this one";
+"体重から自動できめたよ。押すとえらびなおせるよ" = "Set from your weight. Tap a face to change it";
+"%1$@は「%2$@」" = "%1$@: %2$@";
+"キャラに名前をつけてあげてね。ウィジェットにも出るよ。" = "Give your buddy a name. It shows on the widget too.";
+
+/* Progress: mood on calendar */
+"カレンダーにきぶんを出す" = "Show moods on the calendar";
+
+/* Home: browse days */
+"この日のきぶん：%@" = "Mood that day: %@";
+"この日は記録がないよ" = "Nothing logged this day";
+"きょうにもどる ›" = "Back to today ›";
+"%d日前" = "%d days ago";
+"きのう:日付" = "Yesterday";
+"まえの日" = "Previous day";
+"つぎの日" = "Next day";
+
+/* Debug: font */
+"もとの書体にもどす" = "Use the original fonts";
+"Zen Maru Gothic と Baloo 2。オフで いまの書体（SF Pro Rounded）" = "Zen Maru Gothic and Baloo 2. Off: the current font (SF Pro Rounded)";
+
+/* Calendar: pick a month */
+"月をえらぶ" = "Pick a month";
+"前の年" = "Previous year";
+"次の年" = "Next year";
+"今月にもどる" = "Back to this month";
+"%@（月をえらぶ）" = "%@ (pick a month)";
+
+/* Ads (native ad badge, explanation before the tracking prompt) */
+"広告" = "Ad";
+"広告についてのお願い" = "About ads";
+"体重かんりは、無料で使えるように広告を出しています。" = "Weight Care shows ads so it can stay free.";
+"つぎの確認で「許可」を選ぶと、あなたに合った広告が出やすくなります。体重などの記録が広告に使われることはありません。" = "If you choose Allow on the next screen, the ads you see are more likely to be relevant. Your weight and other logs are never used for ads.";
+"どちらを選んでも、アプリの機能は変わりません。" = "Either way, every feature works the same.";
+"つづける" = "Continue";

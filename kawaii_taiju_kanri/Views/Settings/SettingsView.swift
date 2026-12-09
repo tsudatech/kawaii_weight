@@ -10,19 +10,20 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: WeightStore
     @State private var confirmReset = false
+    /// いちばん下の「きょうもおつかれさま」の顔。開くたびに、明るい顔の中から1つ
+    @State private var byeMood: Mood = [.happy, .good, .doya, .cozy].randomElement() ?? .happy
 
     var body: some View {
         ScreenScroll {
             ScreenHeader(caption: L("じぶん好みに"), title: L("せってい"))
+            // 並びはモック（taikan-mock-a.html）：からだ／キャラ／きろく／プライバシー／おしらせ／れんけい／データ
             bodyGroup.coachTarget("settings.body").padding(.top, 4)
             judgeGroup.coachTarget("settings.judge").padding(.top, 18)
             recordGroup.padding(.top, 18)
+            privacyGroup.padding(.top, 18)
             notifyGroup.padding(.top, 18)
-            playGroup.padding(.top, 18)
-            hideGroup.padding(.top, 18)
-            lockGroup.padding(.top, 18)
+            if Feature.guess { playGroup.padding(.top, 18) }
             iPhoneGroup.padding(.top, 18)
-            charaGroup.padding(.top, 18)
             dataGroup.padding(.top, 18)
             #if DEBUG
             debugGroup.padding(.top, 18)
@@ -35,7 +36,7 @@ struct SettingsView: View {
             .padding(.top, 18)
             // .bye
             VStack(spacing: 4) {
-                Image("sm_sleepy").resizable().scaledToFit().frame(width: 70, height: 70)
+                Image(byeMood.smallAsset).resizable().scaledToFit().frame(width: 70, height: 70)
                 Text(L("きょうもおつかれさま")).font(.ui(12)).foregroundStyle(Palette.inkSoft)
             }
             .frame(maxWidth: .infinity)
@@ -68,9 +69,19 @@ struct SettingsView: View {
 
     private var judgeGroup: some View {
         SettingsGroup(
-            title: L("キャラのはんてい"),
-            footer: L("「7日平均」だと、日々の水分の上下で表情がころころ変わらないよ。きびしめモードでは 0.3kg 増えただけで「なきそう」になるよ")
+            title: L("キャラ"),
+            footer: Feature.judgeOptions ? L("「7日平均」だと、日々の水分の上下で表情がころころ変わらないよ。きびしめモードでは 0.3kg 増えただけで「なきそう」になるよ") : nil
         ) {
+            if Feature.judgeOptions { judgeRows }
+            SettingsRow(icon: "🐹", iconBG: Palette.blush, label: L("キャラの名前")) {
+                CharaNameField()
+            }
+        }
+    }
+
+    /// くらべかた・きびしめモード（Feature.judgeOptions のときだけ）
+    @ViewBuilder
+    private var judgeRows: some View {
             SettingsRow(icon: "⚖️", iconBG: Palette.blush, label: L("くらべかた")) {
                 PillSegment(
                     options: [(JudgeMode.trend, L("7日平均")), (JudgeMode.daily, L("前回"))],
@@ -84,7 +95,6 @@ struct SettingsView: View {
                 )
             }
             SettingsToggleRow(icon: "🍰", iconBG: Palette.blush, label: L("きびしめモード"), isOn: $store.settings.strict)
-        }
     }
 
     // MARK: - きろく
@@ -141,31 +151,22 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - 見ないモード
+    // MARK: - プライバシー（見ないモード・ロック）
 
-    private var hideGroup: some View {
-        SettingsGroup(
-            title: L("見ないモード"),
-            footer: L("数字を見たくない日に。体重はぼかして、キャラの表情とことばだけで伝えるよ。記録はいつもどおりできるよ。ぼかした数字を長押ししているあいだだけ見られるよ")
+    private var privacyGroup: some View {
+        let method = AppLock.shared.method?.label ?? L("パスコード")
+        return SettingsGroup(
+            title: L("プライバシー"),
+            footer: L("見ないモードは、数字を見たくない日に。体重はぼかして、ことばで伝えるよ。ぼかした数字を長押ししているあいだだけ見られるよ。ロックがオンのあいだは、ウィジェットとSiriでも体重の数字を出さないよ")
         ) {
             SettingsToggleRow(
-                icon: "👀", iconBG: Color(hex: 0xF3EEE9), label: L("体重の数字をかくす"),
+                icon: "👀", iconBG: Color(hex: 0xF3EEE9), label: L("見ないモード"),
+                note: L("体重の数字をかくす"),
                 isOn: Binding(get: { store.settings.hideNumbers }, set: { on in
                     store.settings.hideNumbers = on
                     store.showToast(on ? L("体重の数字をかくしました") : L("数字を表示します"))
                 })
             )
-        }
-    }
-
-    // MARK: - ロック
-
-    private var lockGroup: some View {
-        let method = AppLock.shared.method?.label ?? L("パスコード")
-        return SettingsGroup(
-            title: L("ロック"),
-            footer: L("オンのあいだは、ウィジェットとSiriでも体重の数字を出さないよ")
-        ) {
             SettingsToggleRow(
                 icon: "🔐", iconBG: Color(hex: 0xF3EEE9), label: LF("%@でロック", method),
                 note: L("開くたびに本人か確かめるよ"),
@@ -187,27 +188,10 @@ struct SettingsView: View {
                 isOn: Binding(get: { store.settings.health }, set: { store.setHealth($0) })
             )
             #endif
-            PreviewRow(icon: "🧩", iconBG: Color(hex: 0xE6F4F5), label: L("ホーム画面ウィジェット"), note: L("きょうの表情と体重が見られるよ")) {
+            PreviewRow(icon: "🧩", iconBG: Color(hex: 0xE6F4F5), label: L("ウィジェット・Siri"), note: L("ホーム画面・ロック画面・Siri のみため")) {
+                store.previewPlace = .home
                 store.showWidgetPreview = true
             }
-            PreviewRow(icon: "🔒", iconBG: Color(hex: 0xE6F4F5), label: L("ロック画面ウィジェット"), note: L("ロック画面で見られて、1タップで体重入力へ")) {
-                store.showLockPreview = true
-            }
-            PreviewRow(icon: "🎙️", iconBG: Color(hex: 0xEFEAF8), label: L("Siri・ショートカット"), note: LF("「Hey Siri、%@で体重をきろく」", L("たいかん！"))) {
-                store.showSiriPreview = true
-            }
-        }
-    }
-
-    // MARK: - キャラ
-
-    private var charaGroup: some View {
-        SettingsGroup(title: L("キャラ")) {
-            SettingsRow(icon: "🐹", iconBG: Palette.blush, label: L("キャラの名前")) {
-                CharaNameField()
-            }
-            SettingsToggleRow(icon: "💬", iconBG: Palette.blush, label: L("ふきだしでしゃべる"), isOn: $store.settings.talk)
-            SettingsToggleRow(icon: "✨", iconBG: Palette.blush, label: L("ふわふわ動く"), isOn: $store.settings.move)
         }
     }
 
@@ -267,6 +251,17 @@ struct SettingsView: View {
             PreviewRow(icon: "🏅", iconBG: Color(hex: 0xFFF3D9), label: L("ごほうびのお祝い"), note: L("1kg減・目標達成・連続記録など")) {
                 store.celebrating = Badge.all.first { $0.id == "down1" }
             }
+            SettingsToggleRow(icon: "🔤", iconBG: Color(hex: 0xE5F0FB), label: L("もとの書体にもどす"), note: L("Zen Maru Gothic と Baloo 2。オフで いまの書体（SF Pro Rounded）"), isOn: debugFontBinding)
+        }
+    }
+
+    /// 書体の切りかえ。読む値を先に変えてから保存する（保存で画面が作りなおされるため）
+    private var debugFontBinding: Binding<Bool> {
+        Binding {
+            !DebugFont.systemRounded
+        } set: { original in
+            DebugFont.systemRounded = !original
+            UserDefaults.standard.set(original, forKey: DebugFont.key)
         }
     }
     #endif
@@ -427,13 +422,17 @@ private struct CharaNameField: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        TextField(L("なまえをつけてね"), text: $draft)
+        // 標準のプレースホルダーは薄い灰色で背景にとけるので、アプリの色で出し、入力欄にも薄い地をしく
+        TextField("", text: $draft, prompt: Text(L("なまえをつけてね")).foregroundStyle(Palette.inkSoft))
             .focused($focused)
             .submitLabel(.done)
             .font(.ui(15, .black))
             .multilineTextAlignment(.trailing)
             .foregroundStyle(Palette.ink)
-            .frame(maxWidth: 150)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(Capsule().fill(Palette.lineSoft))
+            .frame(maxWidth: 170)
             .onAppear { draft = store.characterName }
             .onChange(of: store.characterName) { _, v in if !focused { draft = v } }
             .onChange(of: draft) { _, v in if v.count > 10 { draft = String(v.prefix(10)) } }

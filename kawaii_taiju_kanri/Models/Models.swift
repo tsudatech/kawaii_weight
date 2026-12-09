@@ -143,19 +143,26 @@ struct AppSettings: Equatable, Codable {
     var remind = false
     var remindTime: Date = Calendar.current.date(from: DateComponents(hour: 7, minute: 30)) ?? .now
     var talk = true
+    /// もとの「ふわふわ動く」。せっていから外したので、もう読まない（古い保存データを読めるよう残す）
     var move = true
     var strict = false
     var judge: JudgeMode = .trend
+    /// 表情を決めるときのくらべかた。読むときは judgeMode / strictOn（せっていでかくしているあいだは 7日平均・やさしめ）
+    var judgeMode: JudgeMode { Feature.judgeOptions ? judge : .trend }
+    var strictOn: Bool { Feature.judgeOptions && strict }
     /// 「きょうのこと」に出すタグ（せってい › タグ で足したり消したりする）。はじめは DayTag.all
     var tags: [String] = DayTag.all
     /// 見ないモード：体重の数字をかくして、ことばで伝える
     var hideNumbers = false
     /// ヘルスケアと同期。許可をもらうまでは切っておく
     var health = false
-    /// 体重よそう（せっていでオンにした人だけ）
+    /// 体重よそう（せっていでオンにした人だけ）。読むときは guessOn（一旦かくしているあいだは false）
     var game = false
+    var guessOn: Bool { Feature.guess && game }
     /// Face ID などでアプリを開く（AppLock）。端末ごとの設定
     var appLock = false
+    /// ふりかえりのカレンダーに、その日のきぶん（顔）を出す。はじめは出さない
+    var calendarMood = false
 
     /// ウィジェット・Siri で体重の数字を出さないか。ロック中は、アプリの外にも数字を出さない
     var hidesNumbersOutside: Bool { hideNumbers || appLock }
@@ -179,6 +186,7 @@ extension AppSettings {
         health = try c.decodeIfPresent(Bool.self, forKey: .health) ?? d.health
         game = try c.decodeIfPresent(Bool.self, forKey: .game) ?? d.game
         appLock = try c.decodeIfPresent(Bool.self, forKey: .appLock) ?? d.appLock
+        calendarMood = try c.decodeIfPresent(Bool.self, forKey: .calendarMood) ?? d.calendarMood
     }
 }
 
@@ -218,11 +226,11 @@ struct CheerBand {
     static let all: [CheerBand] = [
         CheerBand(upTo: 0, face: "lg_hmm", lines: [L("ここがスタートライン！いっしょにいこ"), L("あせらず、まずは毎日はかろうね")]),
         CheerBand(upTo: 10, face: "lg_good", lines: [L("いいスタート！最初の一歩がいちばんえらい"), L("はじめたこと自体がすごいんだよ")]),
-        CheerBand(upTo: 25, face: "lg_cheer", lines: [L("もう{p}%進んだよ！ちゃんと前に進んでる"), L("コツコツがちゃんと数字に出てるね")]),
-        CheerBand(upTo: 50, face: "lg_cheer", lines: [L("4分の1こえたね！このままいこ〜"), L("半分まで、あと{toHalf}kgだよ！")]),
+        CheerBand(upTo: 25, face: "lg_happy", lines: [L("もう{p}%進んだよ！ちゃんと前に進んでる"), L("コツコツがちゃんと数字に出てるね")]),
+        CheerBand(upTo: 50, face: "lg_happy", lines: [L("4分の1こえたね！このままいこ〜"), L("半分まで、あと{toHalf}kgだよ！")]),
         CheerBand(upTo: 75, face: "lg_happy", lines: [L("もう半分こえた！折り返しだよ〜"), L("ここまで来たの、ほんとにすごい")]),
-        CheerBand(upTo: 90, face: "lg_cheer", lines: [L("ゴールが見えてきた！あと{left}kg"), L("いっしょにゴールテープ切ろうね")]),
-        CheerBand(upTo: 100, face: "lg_cheer", lines: [L("あとちょっと！ラストスパート！"), L("あと{left}kg…どきどきしてきた！")]),
+        CheerBand(upTo: 90, face: "lg_happy", lines: [L("ゴールが見えてきた！あと{left}kg"), L("いっしょにゴールテープ切ろうね")]),
+        CheerBand(upTo: 100, face: "lg_happy", lines: [L("あとちょっと！ラストスパート！"), L("あと{left}kg…どきどきしてきた！")]),
         CheerBand(upTo: .infinity, face: "lg_happy", lines: [L("もくひょう達成おめでとう！これからはキープしよ"), L("ほんとにがんばったね。ずっと見てたよ")]),
     ]
 }
@@ -259,6 +267,16 @@ struct ChartPoint: Identifiable {
     var id: Date { date }
     let date: Date
     let weight: Double
+}
+
+/// きろくの画面で、記録する前に書いておくもの
+struct RecordDraft: Equatable {
+    var tags: [String] = []
+    var memo = ""
+    var fatOn = false
+    var fat: Double = 28
+    /// 目盛りで動かした体重（まえの日を見て戻ってきても残す。さわっていなければ nil で、まえの記録から始める）
+    var weight: Double?
 }
 
 /// 記録シートを開く対象の日

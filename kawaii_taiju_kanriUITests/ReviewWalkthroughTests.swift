@@ -6,10 +6,10 @@
 //  （審査対応メモ「体重きろく_審査対応.md」§2-2 の流れ。スラッシュの ReviewWalkthroughTests と同じ作り）
 //
 //  流れ（審査に必要な最低限。約3分）
-//  ホーム画面からアイコンで起動 → はじめの設定（通知の許可）→ ホームの案内 → トラッキング許可（ATT）
-//  → 過去の2日を記録（飲み会で増えて「もどるまで見守り」が出る）
-//  → せってい（見ないモード）→ グラフ（カレンダー・日の詳細）→ キャラ
-//  → ホーム：きょうを記録して、もやもやがはれる（紙ふぶき）→ ごほうびの日せんげん → シェアカード
+//  ホーム画面からアイコンで起動 → はじめの設定（通知の許可）→ きろくの案内 → トラッキング許可（ATT）
+//  → まえの日を2日記録（見出しの ‹ で日をもどし、記録のない日から記録シートを開く。きのうは飲み会で少し増えた）
+//  → せってい（見ないモード）→ ふりかえり（グラフ・カレンダー・日の詳細）
+//  → きろく：メモ・タグをつけて、きょうを記録（数字のまわりにハートが出る）→ きょうのきぶんをえらびなおす → シェアカード
 //
 //  記録は3回で、3回目は最後にする。全画面広告は3回記録したあとのタブ切りかえで出る作りなので、
 //  3回目のあとはタブを切りかえない（収録の途中で広告が出ないように）。
@@ -52,21 +52,36 @@ final class ReviewWalkthroughTests: XCTestCase {
             tapButton(["きょうの体重をきろくする", "Log today’s weight"], overTabBar: true); wait(1)
         }
 
-        // ホームの案内 → トラッキング許可（案内が終わってから出る）
+        // きろくの案内 → トラッキング許可（案内が終わってから出る）
         passCoachMarks()
         answerAlert(allow: false, timeout: 10)
         wait(1)
 
-        // 過去の2日を記録：おとといの記録 → きのうは飲み会で増えた
-        if tapButton(["＋ 過去の日を入力", "+ Log a past day"]) {
+        pastDays()
+        settingsSection()
+        graphSection()
+        finishOnHome()
+    }
+
+    // MARK: - まえの日を記録（1回目・2回目）
+
+    /// 見出しの ‹ でおとといまでもどって記録 → › できのうへ進んで、飲み会で少し増えた日を記録 → きょうにもどる
+    private func pastDays() {
+        guard tapButton(["まえの日", "Previous day"]) else { return XCTFail("見出しの「まえの日」が見つからない") }
+        wait(1)
+        tapButton(["まえの日", "Previous day"]); wait(1.2)
+        if tapButton(["この日をきろくする", "Log this day"]) {
             wait(1)
-            tapButton(["前の日", "Previous day"], overTabBar: true, front: true); wait(1)
             swipeSheet(up: true)
             XCTAssertTrue(tapButton(["この日をきろくする", "Log this day"], overTabBar: true, front: true), "記録シートの「この日をきろくする」が見つからない")
-            wait(1.5)
-            closeReward()   // はじめての記録のごほうび
+            wait(2)
+            closeReward()
+        } else {
+            XCTFail("記録のない日の「この日をきろくする」が見つからない")
         }
-        if tapButton(["＋ 過去の日を入力", "+ Log a past day"]) {
+
+        tapButton(["つぎの日", "Next day"]); wait(1.2)
+        if tapButton(["この日をきろくする", "Log this day"]) {
             wait(1)
             for _ in 0..<5 {
                 tapButton(["0.1kg 増やす", "Increase by 0.1kg"], timeout: 1, overTabBar: true, front: true)
@@ -74,84 +89,84 @@ final class ReviewWalkthroughTests: XCTestCase {
             swipeSheet(up: true)
             tapButton(["飲み会", "Night out"], overTabBar: true, front: true); wait(0.8)
             XCTAssertTrue(tapButton(["この日をきろくする", "Log this day"], overTabBar: true, front: true), "記録シートの「この日をきろくする」が見つからない")
-            wait(1.5)
+            wait(2.5)   // 記録した日（くらべた差・タグ・きぶん）を見せる
+            closeReward()
+        } else {
+            XCTFail("きのうの「この日をきろくする」が見つからない")
         }
 
-        // もどるまで見守り：増えたあとの雲のカードを見せる
-        XCTAssertNotNil(scrollTo(["もどるまで見守り", "Bounce-back watch"]), "「もどるまで見守り」のカードが出ていない")
-        wait(2)
-
-        settingsSection()
-        graphSection()
-        charaSection()
-        finishOnHome()
+        XCTAssertTrue(tapButton(["きょうにもどる", "Back to today"], contains: true), "「きょうにもどる」が見つからない")
+        wait(1.5)
     }
 
     // MARK: - せってい
 
-    /// 見ないモード：オンにしてホームを見せ、もどしてオフにする。ほかの項目は、スクロールで見せるだけ
+    /// 見ないモード：オンにしてきろくの画面を見せ、もどしてオフにする。ほかの項目は、スクロールで見せるだけ
     private func settingsSection() {
-        guard tapButton(["せってい", "Settings"]) else { return }
+        guard tapButton(["せってい", "Settings"]) else { return XCTFail("せっていのタブが見つからない") }
         wait(1)
         passCoachMarks()
-        XCTAssertTrue(setSwitch(["体重の数字をかくす", "Hide my weight"], on: true), "見ないモードのスイッチが押せない")
+        XCTAssertTrue(setSwitch(["見ないモード", "Hidden"], on: true), "見ないモードのスイッチが押せない")
         wait(1.5)
-        if tapButton(["ホーム", "Home"]) {
+        if tapButton(["きろく", "Logs"]) {
             wait(2.5)
             tapButton(["せってい", "Settings"]); wait(1)
         }
-        XCTAssertTrue(setSwitch(["体重の数字をかくす", "Hide my weight"], on: false), "見ないモードをオフにできない")
+        XCTAssertTrue(setSwitch(["見ないモード", "Hidden"], on: false), "見ないモードをオフにできない")
         wait(1)
         scroll(up: true); wait(1)
         scroll(up: true); wait(1)
     }
 
-    // MARK: - グラフ
+    // MARK: - ふりかえり
 
+    /// グラフを見せて、カレンダーに切りかえ、記録のある日を2回押して日の詳細を開く
     private func graphSection() {
-        guard tapButton(["グラフ", "Graph"]) else { return }
+        guard tapButton(["ふりかえり", "Progress"]) else { return XCTFail("ふりかえりのタブが見つからない") }
         wait(1)
         passCoachMarks()
-        for _ in 0..<3 { scroll(up: true) }
-        wait(0.5)
+        wait(1.5)
+        XCTAssertTrue(tapButton(["カレンダー", "Calendar"]), "「カレンダー」が見つからない")
+        wait(1.5)
         let day = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "kg")).firstMatch
         if day.waitForExistence(timeout: 2), safeTap(day) {
-            wait(2)
-            tapButton(["‹"], contains: true); wait(1)
+            wait(1.5)
+            if safeTap(day) {
+                wait(2.5)
+                tapButton(["‹"], contains: true); wait(1)
+            }
+        } else {
+            XCTFail("カレンダーに記録のある日が見つからない")
         }
+        tapButton(["グラフ", "Graph"]); wait(1)
     }
 
-    // MARK: - キャラ
-
-    private func charaSection() {
-        guard tapButton(["キャラ", "Buddy"]) else { return }
-        wait(1)
-        passCoachMarks()
-        scrollTo(["はらした もやもや", "Clouds cleared"]); wait(2)
-    }
-
-    // MARK: - ホーム（3回目の記録。このあとはタブを切りかえない）
+    // MARK: - きろく（3回目の記録。このあとはタブを切りかえない）
 
     private func finishOnHome() {
-        guard tapButton(["ホーム", "Home"]) else { return }
+        guard tapButton(["きろく", "Logs"]) else { return XCTFail("きろくのタブが見つからない") }
         wait(1.5)
 
-        // 少し減らして、もとの体重にもどす → 記録するともやもやがはれる
-        for _ in 0..<4 {
+        // メモ・タグ：運動したをつける
+        if tapButton(["＋ メモ・タグ", "+ Notes & tags"], contains: true) {
+            wait(1)
+            tapButton(["運動した", "Worked out"], overTabBar: true, front: true); wait(0.8)
+            tapButton(["かんりょう", "Done"], overTabBar: true, front: true); wait(1)
+        }
+
+        // きのうより少し減らして記録する
+        for _ in 0..<6 {
             tapButton(["0.1kg 減らす", "Decrease by 0.1kg"], timeout: 1)
         }
         wait(0.5)
-        XCTAssertTrue(tapButton(["きろくする", "Log it"]), "ホームの「きろくする」が見つからない")
-        wait(3.5)   // キャラの反応と紙ふぶきを見せる
+        XCTAssertTrue(tapButton(["きろくする", "Log it"]), "「きろくする」が見つからない")
+        wait(3.5)   // 数字のまわりのハートと、顔がぽんっと出るのを見せる
         closeReward(timeout: 1)
-        XCTAssertNotNil(scrollTo(["もやもや、はれた", "cloud cleared"]), "もやもやがはれたカードが出ていない")
-        wait(1.5)
 
-        // ごほうびの日せんげん
-        tapButton(["せんげんする", "Declare"]); wait(2)
+        // きょうのきぶんを、じぶんでえらびなおす
+        if tapButton(["るんるん", "Happy"]) { wait(2) }
 
         // シェアカード：数字なしのカードを見せて閉じる（共有メニューは開かない）
-        for _ in 0..<3 { scroll(up: false) }
         if tapButton(["シェア", "Share"], contains: true) {
             wait(2.5)
             tapButton(["とじる", "Close"], overTabBar: true, front: true)
@@ -166,11 +181,11 @@ final class ReviewWalkthroughTests: XCTestCase {
         XCUIDevice.shared.press(.home)
         wait(1.5)
         // 入れた直後はアイコンがまだないことがあるので、ホーム画面に出るまで待つ
-        let icon = springboard.icons.matching(NSPredicate(format: "label IN %@", ["たいかん！", "Taikan!"])).firstMatch
+        let icon = springboard.icons.matching(NSPredicate(format: "label IN %@", ["体重かんり", "Weight Care"])).firstMatch
         _ = icon.waitForExistence(timeout: 10)
         // アイコンが2ページめ以降にあるときは、横にめくって探す
         for page in 0..<5 {
-            for name in ["たいかん！", "Taikan!"] {
+            for name in ["体重かんり", "Weight Care"] {
                 let icon = springboard.icons[name]
                 if icon.exists, icon.isHittable {
                     wait(1)
@@ -185,9 +200,9 @@ final class ReviewWalkthroughTests: XCTestCase {
         if search.waitForExistence(timeout: 2) {
             search.tap()
             wait(1)
-            search.typeText(Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "たいかん！" : "Taikan!")
+            search.typeText(Locale.preferredLanguages.first?.hasPrefix("ja") == true ? "体重かんり" : "Weight Care")
             wait(1.5)
-            for name in ["たいかん！", "Taikan!"] {
+            for name in ["体重かんり", "Weight Care"] {
                 let icon = springboard.icons[name].firstMatch
                 if icon.exists, icon.isHittable { icon.tap(); return }
             }
@@ -338,7 +353,7 @@ final class ReviewWalkthroughTests: XCTestCase {
         return true
     }
 
-    private static let tabLabels: Set<String> = ["ホーム", "グラフ", "キャラ", "せってい", "Home", "Graph", "Buddy", "Settings"]
+    private static let tabLabels: Set<String> = ["きろく", "ふりかえり", "せってい", "Logs", "Progress", "Settings"]
 
     /// 広告にかかるか、タブバーの裏に隠れているか（隠れたボタンを押すと、タブのほうが押されてしまう）
     private func isCovered(_ e: XCUIElement, overTabBar: Bool = false) -> Bool {

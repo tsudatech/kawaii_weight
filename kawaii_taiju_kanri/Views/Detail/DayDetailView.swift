@@ -12,21 +12,32 @@ struct DayDetailView: View {
 
     @EnvironmentObject private var store: WeightStore
     @ObservedObject private var ads = AdService.shared
-    @State private var bounce = 0
-    @State private var position = ScrollPosition(edge: .top)
+        @State private var position = ScrollPosition(edge: .top)
     /// 左端から右へスワイプしているときのずれ
     @State private var swipe: CGFloat = 0
+    /// 日を切りかえるスライド（スワイプ中は指についてくる）
+    @StateObject private var slide = DaySlide()
+
+    /// 記録のある、まえの日・つぎの日
+    private var prevDate: Date? { store.sortedDates.last { $0 < date } }
+    private var nextDate: Date? { store.sortedDates.first { $0 > date } }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                 Section {
+                    // 日を切りかえるときは、指について横にすべる
                     if let entry = store.entries[date], let face = store.dayFace(date) {
-                        stage(entry: entry, face: face)
-                        metrics(entry: entry).padding(.top, 12)
-                        weekCard.padding(.top, 14)
-                        memoCard(entry: entry).padding(.top, 14)
-                        prevNext.padding(.top, 14)
+                        VStack(alignment: .leading, spacing: 0) {
+                            head(face: face)
+                            weightCard(entry: entry).padding(.top, 12)
+                            metrics(entry: entry).padding(.top, 10)
+                            memoCard(entry: entry).padding(.top, 10)
+                            weekCard.padding(.top, 10)
+                            shareButton.padding(.top, 14)
+                        }
+                        .id(date)
+                        .offset(x: slide.x)
                     }
                 } header: {
                     nav
@@ -34,10 +45,18 @@ struct DayDetailView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 14)
-            .padding(.bottom, 110 + ads.bannerHeight)
+            .padding(.bottom, ads.scrollBottomInset)
         }
         .scrollPosition($position)
         .scrollIndicators(.hidden)
+        // 左右のスワイプで、記録のある まえの日・つぎの日へ
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { slide.width = $0 }
+        .gesture(SideSwipe { dx in
+            slide.changed(dx, canGo: canGo)
+        } onEnd: { dx, vx in
+            slide.ended(dx, vx, canGo: canGo) { dir in move(to: dir > 0 ? prevDate : nextDate) }
+        })
+        .sensoryFeedback(.selection, trigger: date)
         .background(Palette.paper)
         // ステータスバーの下に記事が透けないようにする
         .overlay(alignment: .top) {
@@ -72,12 +91,34 @@ struct DayDetailView: View {
         .ignoresSafeArea()
     }
 
-    /// .dNav（‹ もどる ・ 日付 ・ 編集）
+    /// dir: +1 = まえの日、−1 = つぎの日
+    private func canGo(_ dir: Int) -> Bool { (dir > 0 ? prevDate : nextDate) != nil }
+
+    /// 矢印から：スワイプと同じ動きで切りかえる
+    private func go(_ to: Date?) {
+        guard let to, to != date else { return }
+        slide.slide(to < date ? 1 : -1) { move(to: to) }
+    }
+
+    /// 切りかえる（動きはつけない。スライドの途中で入れかえる）
+    private func move(to: Date?) {
+        guard let to else { return }
+        store.detailDate = to
+        position.scrollTo(edge: .top)
+    }
+
+    /// .dNav（‹ もどる ・ ‹ 日付 › ・ 編集）
     private var nav: some View {
         HStack(spacing: 8) {
             Button("‹ \(store.detailFrom)") { store.detailDate = nil }
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(Fmt.dayTitle(date)).font(.ui(16, .black)).foregroundStyle(Palette.ink)
+            HStack(spacing: 4) {
+                dayArrow("chevron.left", label: L("まえの日"), to: prevDate)
+                Text(Fmt.dayTitle(date)).font(.ui(16, .black)).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                dayArrow("chevron.right", label: L("つぎの日"), to: nextDate)
+            }
+            .fixedSize()
             Button(L("編集")) { store.editing = SheetTarget(date: date) }
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
@@ -89,42 +130,65 @@ struct DayDetailView: View {
         .background(Palette.paper)
     }
 
-    /// .dStage
-    private func stage(entry: WeightEntry, face: DayFace) -> some View {
-        VStack(spacing: 0) {
-            if store.settings.talk {
-                SpeechBubble(text: face.line ?? face.mood.lines[0], tail: .bottom, fontSize: 14, paddingV: 8, fillWidth: false)
-                    .padding(.bottom, 6)
+    /// 記録のある まえの日・つぎの日へ（ない向きはうすく）
+    private func dayArrow(_ symbol: String, label: String, to: Date?) -> some View {
+        Button { go(to) } label: {
+            Image(systemName: symbol).font(.system(size: 12, weight: .heavy)).foregroundStyle(Palette.ink)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(to == nil)
+        .opacity(to == nil ? 0.25 : 1)
+        .accessibilityLabel(label)
+    }
+
+    /// 小さな顔・日付・きぶん
+    private func head(face: DayFace) -> some View {
+        HStack(spacing: 10) {
+            Image(face.mood.smallAsset).resizable().scaledToFit()
+                .frame(width: 50, height: 50)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(Fmt.dayTitle(date)).font(.ui(18, .black)).foregroundStyle(Palette.ink)
+                Text(LF("きぶん：%@", face.mood.label)).font(.ui(12)).foregroundStyle(Palette.inkSoft)
             }
-            CharacterView(asset: face.mood.largeAsset, size: 160, bounceKey: bounce, breathe: false)
-                .padding(.top, store.settings.talk ? 0 : 4)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(Fmt.kg(entry.weight)).font(.num(52)).numLineHeight(1, size: 52)
-                Text("kg").font(.ui(16)).foregroundStyle(Palette.inkSoft)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 2)
+    }
+
+    private func weightCard(entry: WeightEntry) -> some View {
+        VStack(spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(Fmt.kg(entry.weight)).font(.num(50, .heavy)).numLineHeight(1, size: 50)
+                Text("kg").font(.ui(15)).foregroundStyle(Palette.inkSoft)
             }
             .foregroundStyle(Palette.ink)
             .hiddenNumber()
-            .padding(.top, 4)
-            Text([face.mood.label, store.hidesNumbers ? nil : entry.fat.map { LF("体脂肪 %@%%", Fmt.kg($0)) }].compactMap { $0 }.joined(separator: L(" ・ ")))
-                .font(.ui(12))
-                .foregroundStyle(Palette.inkSoft)
-                .padding(.top, 4)
-            // .dShare
-            Button { store.sharingDate = date } label: {
-                Label(L("この日をカードにしてシェア"), systemImage: "square.and.arrow.up")
-                    .labelStyle(ShareLabelStyle())
-                    .font(.ui(12, .black))
-                    .foregroundStyle(Palette.rose)
-                    .padding(.vertical, 5).padding(.horizontal, 12)
-                    .background(Capsule().fill(Palette.card))
-                    .overlay(Capsule().strokeBorder(Palette.cheek, lineWidth: 2))
+            if let fat = entry.fat, !store.hidesNumbers {
+                Text(LF("体脂肪 %@%%", Fmt.kg(fat))).font(.ui(12)).foregroundStyle(Palette.inkSoft)
             }
-            .buttonStyle(.plain)
-            .padding(.top, 10)
         }
-        .padding(.top, 18).padding(.horizontal, 16).padding(.bottom, 16)
         .frame(maxWidth: .infinity)
-        .heroBackground()
+        .padding(.vertical, 18)
+        .background(RoundedRectangle(cornerRadius: 22).fill(Palette.card))
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Palette.line, lineWidth: 1.5))
+    }
+
+    private var shareButton: some View {
+        Button { store.sharingDate = date } label: {
+            Label(L("この日をカードにしてシェア"), systemImage: "square.and.arrow.up")
+                .labelStyle(ShareLabelStyle())
+                .font(.ui(13, .black))
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Capsule().fill(Palette.card))
+                .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1.5))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PressScaleStyle())
     }
 
     /// .dMetrics
@@ -170,7 +234,7 @@ struct DayDetailView: View {
             CardTitle(L("前後1週間"), note: L("この日を●で表示"))
             WeekChart(center: date)
         }
-        .card()
+        .card(padding: 14, radius: 22)
     }
 
     /// .dMemo
@@ -186,14 +250,14 @@ struct DayDetailView: View {
             if let memo = entry.memo {
                 Text(memo).font(.ui(14)).foregroundStyle(Palette.ink).lineHeight(1.6, size: 14)
             } else if entry.tags.isEmpty {
-                Text(L("タグもメモもない日だよ。「編集」から書きこめるよ"))
+                Text(L("メモはありません"))
                     .font(.ui(13)).foregroundStyle(Palette.inkSoft).lineHeight(1.6, size: 13)
             }
             if let note = dayNote {
                 Text(note).font(.ui(12)).foregroundStyle(Palette.inkSoft).lineHeight(1.6, size: 12).padding(.top, 8)
             }
         }
-        .card()
+        .card(padding: 14, radius: 22)
     }
 
     /// .dGuess（ごほうびの日・よそうの結果）
@@ -204,66 +268,10 @@ struct DayDetailView: View {
         } else if store.isTreat(date) {
             parts.append(L("🍰 この日は ごほうびの日"))
         }
-        if store.settings.game, let g = store.guessResult(date) {
+        if store.settings.guessOn, let g = store.guessResult(date) {
             let result = g.hit ? LF("あたり！+%dpt", g.points) : L("はずれ")
             parts.append(LF("よそう「%1$@」→ %2$@（キャラは「%3$@」）", g.guess.label, result, g.bot.label))
         }
         return parts.isEmpty ? nil : parts.joined(separator: "　")
-    }
-
-    /// .dPN
-    private var prevNext: some View {
-        let ds = store.sortedDates
-        let i = ds.firstIndex(of: date) ?? 0
-        let prev = i > 0 ? ds[i - 1] : nil
-        let next = i < ds.count - 1 ? ds[i + 1] : nil
-        return HStack(spacing: 8) {
-            neighbor(prev, forward: false)
-            neighbor(next, forward: true)
-        }
-    }
-
-    private func neighbor(_ d: Date?, forward: Bool) -> some View {
-        Button {
-            guard let d, !store.justPeeked else { return }
-            store.detailDate = d
-            bounce += 1
-            withAnimation(.easeInOut(duration: 0.35)) { position.scrollTo(edge: .top) }
-        } label: {
-            HStack(spacing: 6) {
-                if let d, let e = store.entries[d] {
-                    let face = Image(store.mood(for: d).smallAsset).resizable().scaledToFit().frame(width: 34, height: 34)
-                    let txt = VStack(alignment: forward ? .trailing : .leading, spacing: 0) {
-                        Text(Fmt.slash(d))
-                        Text(Fmt.kg(e.weight)).font(.num(15, .bold)).hiddenNumber(peek: false)  // 長押しはボタンのほう
-                    }
-                    if forward {
-                        Spacer(minLength: 0)
-                        txt
-                        face
-                        Text("›")
-                    } else {
-                        Text("‹")
-                        face
-                        txt
-                        Spacer(minLength: 0)
-                    }
-                } else {
-                    Text(forward ? L("これより後の記録はないよ") : L("これより前の記録はないよ"))
-                        .frame(maxWidth: .infinity, alignment: forward ? .trailing : .leading)
-                        .multilineTextAlignment(forward ? .trailing : .leading)
-                }
-            }
-            .font(.ui(12))
-            .foregroundStyle(Palette.ink)
-            .padding(.vertical, 8).padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Palette.card))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.line, lineWidth: 2))
-            .opacity(d == nil ? 0.35 : 1)
-        }
-        .buttonStyle(.plain)
-        .peekNumbers()
-        .disabled(d == nil)
     }
 }

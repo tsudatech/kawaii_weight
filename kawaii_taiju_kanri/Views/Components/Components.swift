@@ -5,6 +5,7 @@
 //  カード・ボタン・チップなど、各画面で使う共通の部品（寸法はデモの CSS どおり）
 //
 
+import Combine
 import SwiftUI
 
 // MARK: - カード
@@ -156,7 +157,8 @@ struct Hint: View {
 
 /// 各タブの見出し（.top）
 struct ScreenHeader<Trailing: View>: View {
-    let caption: String
+    /// 見出しの上の小さな文字（nil なら出さない）
+    let caption: String?
     let title: String
     /// 見出しの右の小さなラベル（.hideBadge）
     var badge: String?
@@ -165,7 +167,9 @@ struct ScreenHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(caption).font(.ui(13)).tracking(0.52).foregroundStyle(Palette.inkSoft)
+                if let caption {
+                    Text(caption).font(.ui(13)).tracking(0.52).foregroundStyle(Palette.inkSoft)
+                }
                 HStack(spacing: 6) {
                     Text(title).font(.ui(30, .black)).tracking(0.6).foregroundStyle(Palette.ink)
                     if let badge {
@@ -188,7 +192,7 @@ struct ScreenHeader<Trailing: View>: View {
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    init(caption: String, title: String) {
+    init(caption: String?, title: String) {
         self.caption = caption
         self.title = title
         self.trailing = EmptyView()
@@ -233,7 +237,7 @@ struct ScreenScroll<Content: View>: View {
                 .padding(.horizontal, 18)
                 .padding(.top, top)
                 // タブバーの分と、その上のバナー広告の分
-                .padding(.bottom, 110 + ads.bannerHeight)
+                .padding(.bottom, ads.scrollBottomInset)
                 .coordinateSpace(name: Self.contentSpace)
         }
         .scrollPosition(position ?? $own)
@@ -489,81 +493,6 @@ struct FlowLayout: Layout {
     }
 }
 
-// MARK: - 体重の入力（.stepper）
-
-struct WeightStepper: View {
-    @Binding var value: Double
-    var step = 0.1
-    var range: ClosedRange<Double> = 20...200
-    var unit = "kg"
-
-    @EnvironmentObject private var store: WeightStore
-    @State private var text = ""
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        let masked = store.hidesNumbers
-        HStack(spacing: 8) {
-            RoundStepButton(symbol: "−") { bump(-step) }
-                .accessibilityLabel(LF("%1$@%2$@ 減らす", Fmt.kg(step), unit))
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                // 打った瞬間に値にも入れる。数字のキーボードには「完了」がないので、打ってすぐ保存ボタンを押すと、
-                // 入力欄からはなれる前に保存されて前の値のままになるため（onChange だと1文字おくれる）
-                TextField("", text: Binding(get: { text }, set: { t in
-                    text = t
-                    if let v = Self.parse(t) { value = clamp(v) }
-                }))
-                    .keyboardType(.decimalPad)
-                    .focused($focused)
-                    .multilineTextAlignment(.center)
-                    .font(.num(52, .heavy))
-                    // 見ないモードでは、数字のかわりに点を見せる（-webkit-text-security: disc）
-                    .foregroundStyle(masked ? .clear : Palette.ink)
-                    .overlay {
-                        if masked {
-                            Text(String(repeating: "•", count: text.count))
-                                .font(.num(52, .heavy))
-                                .foregroundStyle(Palette.ink)
-                                .allowsHitTesting(false)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .frame(width: 170)
-                    .numLineHeight(1.1, size: 52)
-                    .accessibilityLabel(LF("体重 (%@)", unit))
-                Text(unit).font(.ui(14)).foregroundStyle(Palette.inkSoft)
-            }
-            .frame(maxWidth: .infinity)
-            RoundStepButton(symbol: "+") { bump(step) }
-                .accessibilityLabel(LF("%1$@%2$@ 増やす", Fmt.kg(step), unit))
-        }
-        .onAppear { text = Fmt.kg(value) }
-        .onChange(of: value) { _, v in if !focused { text = Fmt.kg(v) } }
-        .onChange(of: focused) { _, f in if !f { commit() } }
-    }
-
-    private func bump(_ d: Double) {
-        if focused { commit() }
-        value = clamp(value + d)
-        text = Fmt.kg(value)
-    }
-
-    /// 入力欄からはなれたら数字に直す（読めなければ 58）
-    private func commit() {
-        let v = Self.parse(text) ?? 58
-        value = clamp(v)
-        text = Fmt.kg(value)
-    }
-
-    private static func parse(_ t: String) -> Double? {
-        Double(t.replacingOccurrences(of: ",", with: "."))
-    }
-
-    private func clamp(_ v: Double) -> Double {
-        min(range.upperBound, max(range.lowerBound, (v * 10).rounded() / 10))
-    }
-}
-
 // MARK: - きぶん（表情）をえらぶ横スクロール（.fpRow）
 
 struct FacePicker: View {
@@ -573,7 +502,7 @@ struct FacePicker: View {
     let onSelect: (Mood) -> Void
 
     private var order: [Mood] {
-        guard let auto else { return Mood.shown }
+        guard let auto = auto?.stand else { return Mood.shown }
         return [auto] + Mood.shown.filter { $0 != auto }
     }
 
@@ -582,7 +511,7 @@ struct FacePicker: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 2) {
                     ForEach(order) { m in
-                        let on = m == selected
+                        let on = m == selected?.stand
                         Button { onSelect(m) } label: {
                             VStack(spacing: 1) {
                                 Image(m.smallAsset).resizable().scaledToFit().frame(width: 36, height: 36)
@@ -602,7 +531,7 @@ struct FacePicker: View {
             }
             .mask(LinearGradient(stops: [.init(color: .black, location: 0.88), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
             .onAppear {
-                if let selected { proxy.scrollTo(selected, anchor: .center) }
+                if let selected { proxy.scrollTo(selected.stand, anchor: .center) }
             }
         }
     }
@@ -674,5 +603,126 @@ struct TimeField: View {
                     .allowsHitTesting(!disabled)
             }
             .opacity(disabled ? 0.4 : 1)
+    }
+}
+
+/// 左右のスワイプ（横に動かしはじめたときだけ。縦の動きはスクロールのほうへ回す）。
+/// SwiftUI の DragGesture をスクロールする画面にのせると、縦にスクロールできなくなることがあるため UIKit で見る。
+/// スワイプが始まると、指の下のボタンへのタッチは取り消す（指をはなしてもボタンが押されたことにならない）。
+/// 左のはし（もどるスワイプの帯）と、`.blocksSideSwipe()` をつけた部品（体重の目盛りなど）の上からは始めない
+struct SideSwipe: UIGestureRecognizerRepresentable {
+    /// 指の横のずれ
+    var onChange: (CGFloat) -> Void = { _ in }
+    /// 指をはなしたとき（横のずれ・横の速さ）。取り消されたときは 0, 0
+    let onEnd: (CGFloat, CGFloat) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.cancelsTouchesInView = true
+        g.delegate = context.coordinator
+        return g
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y) * 1.2 && pan.location(in: pan.view).x > 24
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            let p = touch.location(in: nil)
+            return !SideSwipeBlock.frames.values.contains { $0.contains(p) }
+        }
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        let dx = recognizer.translation(in: recognizer.view).x
+        switch recognizer.state {
+        case .began, .changed: onChange(dx)
+        case .ended: onEnd(dx, recognizer.velocity(in: recognizer.view).x)
+        case .cancelled, .failed: onEnd(0, 0)
+        default: break
+        }
+    }
+}
+
+/// 左右のスワイプを始めない場所（画面全体の座標）
+enum SideSwipeBlock {
+    nonisolated(unsafe) static var frames: [UUID: CGRect] = [:]
+}
+
+private struct BlocksSideSwipe: ViewModifier {
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { SideSwipeBlock.frames[id] = $0 }
+            .onDisappear { SideSwipeBlock.frames[id] = nil }
+    }
+}
+
+extension View {
+    /// この部品の上では、日を切りかえる左右のスワイプを始めない（横にドラッグする部品につける）
+    func blocksSideSwipe() -> some View { modifier(BlocksSideSwipe()) }
+}
+
+/// 日を切りかえるスライド。スワイプ中は指について動き、はなすと出ていって、となりの日が反対から入ってくる。
+/// dir は +1 = まえの日（右へスワイプ）、−1 = つぎの日
+@MainActor
+final class DaySlide: ObservableObject {
+    /// 中身の横のずれ
+    @Published var x: CGFloat = 0
+    /// 画面の幅（出ていくきょり）
+    var width: CGFloat = 400
+    private var busy = false
+
+    // 速さは kawaiidiary の SwipeToPage と同じ（送り出し 0.1 秒＋差しこみ 0.12 秒。ばねは使わない）
+    /// ここまで引いたら送る
+    private static let commitDistance: CGFloat = 60
+    private static let slideOutSeconds = 0.1
+    private static let slideInSeconds = 0.12
+
+    func changed(_ dx: CGFloat, canGo: (Int) -> Bool) {
+        guard !busy else { return }
+        // 行けない向きは、ゴムのように少しだけ
+        x = canGo(dx > 0 ? 1 : -1) ? dx : dx * 0.2
+    }
+
+    /// - Parameter vx: はなしたときの横の速さ（pt/秒）。素早く払ったときは、引いた距離が短くても送る
+    func ended(_ dx: CGFloat, _ vx: CGFloat, canGo: (Int) -> Bool, commit: @escaping (Int) -> Void) {
+        guard !busy else { return }
+        let predicted = dx + vx * 0.2
+        let d = abs(dx) > Self.commitDistance ? dx : abs(predicted) > Self.commitDistance * 1.5 ? predicted : 0
+        let dir = d > 0 ? 1 : -1
+        if d != 0, canGo(dir) {
+            slide(dir) { commit(dir) }
+        } else {
+            withAnimation(.easeOut(duration: 0.2)) { x = 0 }
+        }
+    }
+
+    /// 矢印・ボタンからも同じ動きで切りかえる。なぞった向きへ送り出し、切りかえてから反対側から入れる
+    func slide(_ dir: Int, commit: @escaping () -> Void) {
+        guard !busy else { return }
+        busy = true
+        let w = max(width, 320)
+        withAnimation(.easeIn(duration: Self.slideOutSeconds)) {
+            x = CGFloat(dir) * w
+        } completion: {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) {
+                commit()
+                self.x = -CGFloat(dir) * w
+            }
+            withAnimation(.easeOut(duration: Self.slideInSeconds)) {
+                self.x = 0
+            } completion: {
+                self.busy = false
+            }
+        }
     }
 }

@@ -76,9 +76,35 @@ enum AppFont {
     }()
 }
 
+/// デバッグ用：書体を kawaiidiary と同じ、iOS の丸いシステムフォント（SF Pro Rounded）に切りかえる。
+/// せってい › デバッグ「書体を kawaiidiary と同じにする」。リリースビルドではいつも同梱の書体
+/// 書体。いまは kawaiidiary と同じ iOS の丸い書体（SF Pro Rounded）を少し小さめ（`scale`）に使う。
+/// デバッグビルドだけ、せってい › デバッグ で もとの書体（Zen Maru Gothic・Baloo 2）にもどして見くらべられる
+enum DebugFont {
+    /// もとの書体にもどしているか（デバッグだけ・端末ごと）
+    static let key = "debug.originalFont"
+    /// SF Pro Rounded の大きさ（画面の作りは Zen Maru Gothic の大きさで決めてあるので、少し小さく）
+    static let scale: CGFloat = 0.94
+
+    #if DEBUG
+    /// Font.ui / Font.num は何度も呼ばれるので、UserDefaults は切りかえたときだけ読む
+    nonisolated(unsafe) static var systemRounded = !UserDefaults.standard.bool(forKey: key)
+    #else
+    static let systemRounded = true
+    #endif
+}
+
 extension Font {
     /// 本文・見出し用（Zen Maru Gothic。CSS の 500 / 700 / 900）
     static func ui(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
+        if DebugFont.systemRounded {
+            let w: Font.Weight = switch weight {
+            case .black, .heavy: .heavy
+            case .medium, .regular, .light, .thin, .ultraLight: .medium
+            default: .bold
+            }
+            return .system(size: size * DebugFont.scale, weight: w, design: .rounded)
+        }
         _ = AppFont.registered
         let name = switch weight {
         case .black, .heavy: "ZenMaruGothic-Black"
@@ -90,6 +116,14 @@ extension Font {
 
     /// 数字用（Baloo 2。CSS の 600 / 700 / 800）
     static func num(_ size: CGFloat, _ weight: Font.Weight = .heavy) -> Font {
+        if DebugFont.systemRounded {
+            let w: Font.Weight = switch weight {
+            case .semibold, .medium, .regular: .semibold
+            case .bold: .bold
+            default: .heavy
+            }
+            return .system(size: size * DebugFont.scale, weight: w, design: .rounded).monospacedDigit()
+        }
         _ = AppFont.registered
         let name = switch weight {
         case .semibold, .medium, .regular: "Baloo2-SemiBold"
@@ -112,8 +146,10 @@ func deltaColor(_ v: Double?) -> Color {
 
 enum LineMetrics {
     /// フォント本来の1行の高さ（em）。CSS の line-height: normal と同じ
-    static let ui: CGFloat = 1.448
-    static let num: CGFloat = 1.602
+    static var ui: CGFloat { DebugFont.systemRounded ? system * DebugFont.scale : 1.448 }
+    static var num: CGFloat { DebugFont.systemRounded ? system * DebugFont.scale : 1.602 }
+    /// システムフォント（SF Pro Rounded）の1行の高さ
+    private static let system: CGFloat = UIFont.systemFont(ofSize: 100).lineHeight / 100
 }
 
 extension View {

@@ -59,10 +59,16 @@ final class ConsentManager {
     }
 
     /// ATT の許可を尋ねてから初期化する。
+    /// まだ聞いていなければ、先にアプリの説明（ATTIntroView）を出して「つづける」を待つ（hakaru と同じ）。
     /// ダイアログはアプリが前面にあるときしか出ないので、この順番で呼ぶ。
     private func requestTrackingThenStart() {
-        ATTrackingManager.requestTrackingAuthorization { _ in
-            Task { @MainActor in ConsentManager.shared.startMobileAdsIfNeeded() }
+        Task { @MainActor in
+            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                await AdService.shared.presentATTIntro()
+            }
+            let status = await ATTrackingManager.requestTrackingAuthorization()
+            AdLog.info("ATT の結果: \(status.rawValue)")
+            ConsentManager.shared.startMobileAdsIfNeeded()
         }
     }
 

@@ -1,6 +1,6 @@
-# たいかん！ — 紹介ページ
+# 体重かんり — 紹介ページ
 
-たいかん！（英語名 Taikan!・iPhone 向けの体重記録アプリ）の紹介ページ。HTML / CSS / Vanilla JS だけの静的サイトで、GitHub Pages 等にそのままデプロイできる。
+体重かんり（英語名 Weight Care・iPhone 向けの体重記録アプリ）の紹介ページ。HTML / CSS / Vanilla JS だけの静的サイトで、GitHub Pages 等にそのままデプロイできる。
 
 パズルちゃんの紹介ページ（`tsudatech/puzzle_chan_web`）・ぽこりんの `web/` の構成を踏襲し、配色をアプリの `Palette`（`Shared/Theme.swift`）に合わせてある。
 ぽこりんの「3つのモード」の節は、このアプリでは「体重でかわる表情」の節にしている。スクリーンショットの節は置いていない。
@@ -21,8 +21,8 @@
 
 - 日本語は `index.html` に直接書いてあり、`script.js` の `translations.ja` にも同じものを持っている（言語を切りかえて戻すため）。
   文言を変えたら両方を直すこと。
-- 英語の呼び名（Taikan! / Buddy / Face collection / Strict mode など）は、アプリの `Shared/en.lproj/Localizable.strings` に合わせてある。
-- 機能の説明は、提出するアプリの動きに合わせる（ロック画面のボタンは体重の入力画面を開くもの、Siri は「たいかん！で体重をきろく」のあとに何キロかを聞く流れ）。
+- 英語の呼び名（Weight Care / Buddy / Face collection / Strict mode など）は、アプリの `Shared/en.lproj/Localizable.strings` に合わせてある。
+- 機能の説明は、提出するアプリの動きに合わせる（ロック画面のボタンは体重の入力画面を開くもの、Siri は「体重かんりで体重をきろく」のあとに何キロかを聞く流れ）。
 - 表情の出る条件は、アプリの判定（`WeightStore.judge`）どおりに書いてある。しきい値を変えたら、こちらも直すこと。
 
 ## 公開する前に直すところ

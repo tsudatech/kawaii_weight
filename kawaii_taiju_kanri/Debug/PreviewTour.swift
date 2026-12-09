@@ -44,7 +44,8 @@ enum PreviewTour {
         store.onboarded = true
         store.showOnboarding = false
         store.selectedTab = .home
-        setUpWatch(store)
+        // もどるまで見守りはかくしているので、スクリーンショット（--preview-shot）では増えた日を作らない
+        if shot == nil { setUpWatch(store) }
         switch shot {
         case "hidden-home":
             // きょうはまだ記録していない状態。上のカードに7日平均・もくひょう・あとの数字がぼかしで並ぶ
@@ -58,27 +59,44 @@ enum PreviewTour {
             store.selectedTab = .settings
         case "hidden-graph":
             // きょうも記録して、グラフの最後をきょうまでつなぐ
-            if let last = store.latestWeight {
-                store.saveToday(weight: ((last - 0.2) * 10).rounded() / 10, tags: ["運動した"])
-            }
+            if let w = goodToday(store) { store.saveToday(weight: w, tags: ["運動した"]) }
             store.settings.hideNumbers = true
             store.selectedTab = .graph
-        case "home-done", "graph", "chara", "settings", "day", "share", "record", "widget", "badges":
+        case "home-done", "graph", "calendar", "calendar-mood", "chara", "settings", "day", "share", "record", "widget", "widget-lock", "widget-siri", "badges":
             // きょうも記録した状態で、それぞれの画面を開く（画面一覧用）
-            if let last = store.latestWeight {
-                store.saveToday(weight: ((last - 0.2) * 10).rounded() / 10, tags: ["運動した"])
-            }
+            if let w = goodToday(store) { store.saveToday(weight: w, tags: ["運動した"]) }
             switch shot {
             case "graph": store.selectedTab = .graph
+            case "calendar", "calendar-mood":
+                store.selectedTab = .graph
+                store.lookCalendar = true
+                store.settings.calendarMood = shot == "calendar-mood"
+                // 月のはじめは記録が少なく見えるので、前の月（まるごと記録がある）を出す
+                if Calendar.app.component(.day, from: .today) < 20 { store.calendarOffset = -1 }
             case "chara": store.selectedTab = .chara
             case "settings": store.selectedTab = .settings
-            case "day": store.detailDate = Date.today.adding(days: -3)
+            case "day":
+                // 減った日（るんるんの顔）で、メモがある日を見せる
+                let past = store.sortedDates.reversed().dropFirst().prefix(30)
+                store.detailDate = past.first { store.judge($0)?.mood == .happy && !(store.entries[$0]?.memo ?? "").isEmpty }
+                    ?? past.first { store.judge($0)?.mood == .happy } ?? Date.today.adding(days: -3)
             case "share": store.sharingDate = .today
             case "record": store.editing = SheetTarget(date: .today)
-            case "widget": store.showWidgetPreview = true
+            case "widget", "widget-lock", "widget-siri":
+                store.previewPlace = shot == "widget-lock" ? .lock : shot == "widget-siri" ? .siri : .home
+                store.showWidgetPreview = true
             case "badges": store.showBadges = true
             default: break
             }
+        case "record-pop":
+            // 記録したときの演出を見る（少し待ってから、きょうの体重を記録する）
+            Task {
+                try? await Task.sleep(for: .seconds(2.5))
+                if let w = goodToday(store) { store.saveToday(weight: w, tags: ["運動した"]) }
+            }
+        case "memo":
+            store.draft.tags = ["運動した"]
+            store.showMemoSheet = true
         case "absent":
             store.simulateAbsent = true
         case "onboarding":
@@ -87,6 +105,12 @@ enum PreviewTour {
         default:
             break
         }
+    }
+
+    /// スクリーンショット用のきょうの体重：前の7日平均より 0.4kg 軽い（表情が「るんるん」になる）
+    private static func goodToday(_ store: WeightStore) -> Double? {
+        guard let avg = store.average7(before: .today) ?? store.latestWeight else { return nil }
+        return ((avg - 0.4) * 10).rounded() / 10
     }
 
     /// 3日前の飲み会から増えていて、きょう −ボタンを8回押した体重でちょうど「もやもやがはれる」見本にする
@@ -116,9 +140,11 @@ enum PreviewTour {
         post(save, nil)
         await wait(3.8)
 
-        // ごほうびの日せんげん
-        store.toggleTomorrowTreat()
-        await wait(2.6)
+        // ごほうびの日せんげん（かくしているあいだは飛ばす）
+        if Feature.treat {
+            store.toggleTomorrowTreat()
+            await wait(2.6)
+        }
 
         // 見ないモード
         store.settings.hideNumbers = true
@@ -145,10 +171,10 @@ enum PreviewTour {
         }
 
         // ロック画面・Siri
-        store.showLockPreview = true
+        store.previewPlace = .lock
+        store.showWidgetPreview = true
         await wait(2.4)
-        store.showLockPreview = false
-        store.showSiriPreview = true
+        store.previewPlace = .siri
     }
 
     private static func wait(_ seconds: Double) async {

@@ -30,4 +30,23 @@ enum AdMobConfig {
         "ca-app-pub-9220331962131574/5805810611"
         #endif
     }
+
+    /// ネイティブ アドバンス（ふりかえりのカードの並びに1枚）。
+    /// 本番のユニットは AdMob の管理画面で作ってから入れる。空のあいだは、本番ビルドではネイティブ広告を出さない
+    static var nativeAdUnitID: String {
+        #if DEBUG
+        "ca-app-pub-3940256099942544/3986624511"   // テスト用
+        #else
+        "ca-app-pub-9220331962131574/2721825547"
+        #endif
+    }
+
+    /// アプリ起動広告（App Open。きょうの記録のあと、背景から戻ってきたとき）。
+    static var appOpenAdUnitID: String {
+        #if DEBUG
+        "ca-app-pub-3940256099942544/5575463023"   // テスト用
+        #else
+        "ca-app-pub-9220331962131574/3605330672"
+        #endif
+    }
 }

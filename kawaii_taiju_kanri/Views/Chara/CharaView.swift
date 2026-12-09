@@ -21,7 +21,7 @@ struct CharaView: View {
             }
             room.coachTarget("chara.room")
             levelCard.coachTarget("chara.level").padding(.top, 14)
-            if store.settings.game { guessCard.padding(.top, 14) }
+            if store.settings.guessOn { guessCard.padding(.top, 14) }
             clearedCard.padding(.top, 14)
             BadgeCard().padding(.top, 14)
             dexCard.padding(.top, 14)

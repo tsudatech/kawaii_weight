@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// 下へスワイプで閉じる
-private struct SwipeToClose: ViewModifier {
+struct SwipeToClose: ViewModifier {
     let close: () -> Void
     @State private var swipe: CGFloat = 0
 
@@ -111,12 +111,12 @@ struct LockPreviewView: View {
             }
             .padding(.horizontal, 26)
             PreviewNote(text: L("ロック画面を長押し →「カスタマイズ」でウィジェットを置けるよ。右下のボタンは、ロック画面のコントロールから置けて、押すと体重入力が開くよ")) {
-                store.showLockPreview = false
+                store.showWidgetPreview = false
             }
             .padding(.top, 18)
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 22).padding(.top, 24).padding(.bottom, 30)
+        .padding(.horizontal, 22).padding(.top, DevicePreviewView.topSpace).padding(.bottom, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             LinearGradient(stops: [
@@ -126,7 +126,6 @@ struct LockPreviewView: View {
             ], startPoint: UnitPoint(x: 0.4, y: 0), endPoint: UnitPoint(x: 0.6, y: 1))
             .ignoresSafeArea()
         )
-        .modifier(SwipeToClose { store.showLockPreview = false })
     }
 
     /// .lkR
@@ -172,7 +171,7 @@ struct SiriPreviewView: View {
     @EnvironmentObject private var store: WeightStore
 
     var body: some View {
-        let name = L("たいかん！")
+        let name = L("体重かんり")
         // 声で記録したときの見本（保存はしない）。いまの体重から少し減った日にする
         let v = ((store.lastWeightOrDefault - 0.3) * 10).rounded() / 10
         let d = store.average7(before: .today).map { ((v - $0) * 10).rounded() / 10 } ?? 0
@@ -224,14 +223,13 @@ struct SiriPreviewView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
             PreviewNote(text: L("Siri とショートカットのみためだよ（見本なので保存はしないよ）")) {
-                store.showSiriPreview = false
+                store.showWidgetPreview = false
             }
             .padding(.top, 12)
         }
-        .padding(.horizontal, 14).padding(.top, 24).padding(.bottom, 30)
+        .padding(.horizontal, 14).padding(.top, DevicePreviewView.topSpace).padding(.bottom, 30)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0x281C16).opacity(0.86).background(.ultraThinMaterial).ignoresSafeArea())
-        .modifier(SwipeToClose { store.showSiriPreview = false })
     }
 
     /// 声で記録したあとの、ふたことめ（Siri の本番の返事と同じ）

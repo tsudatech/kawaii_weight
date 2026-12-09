@@ -68,6 +68,23 @@ enum Fmt {
         LanguageOverride.isJapanese ? "\(monthDay(d))（\(weekday(d))）" : "\(weekday(d)), \(monthDay(d))"
     }
 
+    /// 2026年 12月 / Dec 2026（ふりかえりのカレンダー）
+    /// 月だけ（12月 / Dec）
+    static func monthShort(_ m: Int) -> String {
+        LanguageOverride.isJapanese ? "\(m)月" : months[max(0, min(11, m - 1))]
+    }
+
+    /// 年だけ（2026年 / 2026）
+    static func yearTitle(_ y: Int) -> String {
+        LanguageOverride.isJapanese ? "\(y)年" : "\(y)"
+    }
+
+    static func monthTitle(_ d: Date) -> String {
+        let c = Calendar.app.dateComponents([.year, .month], from: d)
+        let y = c.year ?? 0, m = c.month ?? 1
+        return LanguageOverride.isJapanese ? "\(y)年 \(m)月" : "\(months[m - 1]) \(y)"
+    }
+
     /// 10/28
     static func slash(_ d: Date) -> String {
         let c = Calendar.app.dateComponents([.month, .day], from: d)

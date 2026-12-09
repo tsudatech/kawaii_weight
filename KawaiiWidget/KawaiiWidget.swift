@@ -86,12 +86,11 @@ struct KawaiiWidgetView: View {
 
     private func medium(_ s: WidgetSnapshot) -> some View {
         let ml = s.moodAndLine(on: today)
-        let line = ml.line ?? ml.mood.lines[0]
         let name = s.characterName.isEmpty ? L("キャラ") : s.characterName
         return HStack(spacing: 12) {
             Image(ml.mood.largeAsset).resizable().scaledToFit().frame(width: 100, height: 100)
             VStack(alignment: .leading, spacing: 4) {
-                Text(LF("%1$@「%2$@」", name, String(line.prefix(16)))).font(.ui(11)).foregroundStyle(Palette.inkSoft).lineLimit(1)
+                Text(s.isRecorded(on: today) ? LF("%1$@は「%2$@」", name, ml.mood.label) : L("まだはかってないよ")).font(.ui(11)).foregroundStyle(Palette.inkSoft).lineLimit(1)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(weightText(s)).font(.num(28))
                     Text("kg").font(.ui(11))
@@ -112,7 +111,7 @@ struct KawaiiWidget: Widget {
         StaticConfiguration(kind: WidgetSnapshot.widgetKind, provider: SnapshotProvider()) { entry in
             KawaiiWidgetView(entry: entry)
         }
-        .configurationDisplayName(L("たいかん！"))
+        .configurationDisplayName(L("体重かんり"))
         .description(L("きょうの表情と体重が見られるよ"))
         .supportedFamilies([.systemSmall, .systemMedium])
     }

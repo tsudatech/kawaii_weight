@@ -81,7 +81,7 @@ struct RecordSheet: View {
             .contentShape(Rectangle())
             .gesture(pullDown)
             weightCard.padding(.top, 12)
-            faceCard.padding(.top, 12)
+            if Feature.facePick { faceCard.padding(.top, 12) }
             fatCard.padding(.top, 12)
             tagCard.padding(.top, 12)
             Button(hasEntry ? L("修正を保存") : L("この日をきろくする")) { save() }
@@ -180,7 +180,7 @@ struct RecordSheet: View {
                 Text(ago == 0 ? L("きょう") : hasEntry ? L("記録ずみ・修正できるよ") : L("まだ記録がない日"))
                     .font(.ui(12, .black)).foregroundStyle(Palette.inkSoft)
             }
-            WeightStepper(value: $weight)
+            WeightDial(value: $weight)
         }
     }
 

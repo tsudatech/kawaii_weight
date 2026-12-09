@@ -8,17 +8,18 @@ header_guide.png は安全領域の枠を重ねた確認用（提出しない）
 
 App Store Connect の仕様（Creative assets specifications・2026年10月に確認）:
 - プロダクトページのヘッダ: 21:9 / 3840 x 1646 px / .jpeg .jpg .png
-  （16:9 / 5244 x 2950 px の .png を1枚出すと、ヘッダと検索結果の両方に使うこともできる）
 - アルファチャンネル・透過は不可
 - 端末や向きで切り抜き方が変わるので、要の絵と文字は中央の安全領域に置く
   （Apple のテンプレートの ART SAFE AREA は中央の約 1646 x 661 px）
 - 価格・URL・他プラットフォームのロゴ・Apple の受賞表記は入れない。文言は各言語に訳す
 
-絵の内容は「もどるまで見守り」（左から右へ）:
-飲み会で増えて雲がかかる → キャラが応援しながら見守る → もとの体重にもどって雲がはれる。
-見出しはサブタイトル（体重きろく_AppStore掲載情報.md §2）と同じ意味にそろえる。
+絵の内容（2026年12月・作り直したアプリに合わせてシンプルに）:
+まんなかに、きょうのきぶんの顔の列（記録後の MoodRow と同じ見た目）と見出し。
+左右のはしには、アプリのカード（きょうの体重・きぶんのカレンダー）をうすく置く（切れてもよい飾り）。
+見出しは毎朝かんたんに記録できること（「かわいい」は絵で伝え、文字では押しすぎない）。もどるまで見守り・セリフなど、かくしている機能は出さない。
 
-絵はアプリと同じキャラ画像（Shared/Characters.xcassets）、文字はアプリと同じ Zen Maru Gothic・Baloo 2。
+絵はアプリと同じキャラ画像（Shared/Characters.xcassets）。
+文字はアプリと同じ見え方にする：欧文・数字は SF Pro Rounded（ui-rounded）、日本語はヒラギノ角ゴシック。
 HTML に組んで Chrome のヘッドレスで撮り、最後に透過を落として書き出す。
 """
 
@@ -31,7 +32,6 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
 CHARS = REPO / "Shared" / "Characters.xcassets"
-FONTS = REPO / "kawaii_taiju_kanri" / "Resources" / "Fonts"
 OUT = ROOT / "out"
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -43,37 +43,43 @@ PAPER = (0xFF, 0xF9, 0xF3)
 INK = "#4A3020"
 INK_SOFT = "#8C7564"
 ROSE = "#E58C86"
-MINT = "#9FD3C7"
+ROSE_SOFT = "#F9E1DC"
+LINE = "#EADDD1"
 MINT_INK = "#3E9B86"
-UP = "#D06A63"
 GOLD = "#F3CA89"
-CHEEK = "#F9D2CC"
+
+FONT = "ui-rounded, 'SF Pro Rounded', 'Hiragino Sans', sans-serif"
 
 COPY = {
     "ja": {
         "lang": "ja",
-        "headline": "増えても、<em>もどるまで見守る。</em>",
-        "size": 106,
-        "tag": "飲み会",
-        "cleared": "もどった！",
-        "usual": "いつもの体重",
+        "headline": "毎朝の体重を、<em>かんたんに記録</em>",
+        "size": 100,
+        "sub": "目盛りをすべらせて記録。グラフとカレンダーでふりかえり。",
+        "today": "きょうの体重",
+        "diff_label": "7日平均から",
+        "month": "12月",
+        "week": ["日", "月", "火", "水", "木", "金", "土"],
     },
     "en": {
         "lang": "en",
-        "headline": "Up a bit? <em>Buddy waits with you.</em>",
-        "size": 100,  # 安全領域（幅 1646）におさまる大きさ
-        "tag": "Night out",
-        "cleared": "Back to normal!",
-        "usual": "Your usual weight",
+        "headline": "Log your weight, <em>simply</em>",
+        "size": 96,
+        "sub": "Slide to log. Look back on a graph and calendar.",
+        "today": "Today",
+        "diff_label": "vs 7-day avg",
+        "month": "December",
+        "week": ["S", "M", "T", "W", "T", "F", "S"],
     },
 }
 
-# 体重の線（日ごとの点）。y が小さいほど重い。BASE が「いつもの体重」
-BASE = 1296
-TREND = [
-    (-60, 1300), (170, 1292), (400, 1130), (640, 900), (880, 1010), (1130, 1160),
-    (1420, 1232), (1760, 1270), (2120, 1284), (2520, 1298), (2880, 1294),
-    (3230, 1296), (3560, 1292), (3900, 1296),
+# 顔の列（いまの顔はまんなか）。かくしている表情（trouble・sleepy・cheer など）は使わない
+ROW = ["good", "doya", "happy", "cozy", "surprise"]
+# カレンダーのマスに出す顔（None は記録だけ・点）
+CAL = [
+    None, "good", "happy", None, "hmm", "good", "doya",
+    "cozy", None, "good", "tired", "happy", None, "good",
+    "happy", "good", None, "doya", "surprise", "good", "happy",
 ]
 
 
@@ -97,16 +103,42 @@ def char_uri(name: str, tmp: Path) -> str:
     return dest.as_uri()
 
 
-def hamster(name: str, x: int, feet_y: int, d: int, tmp: Path) -> str:
-    """キャラを置く。(x, feet_y) は足もとの中心（画像の下に少し余白があるぶん下げる）"""
-    top = feet_y - round(d * 0.95)
-    return f'<img class="float" src="{char_uri(name, tmp)}" style="left:{x - d // 2}px; top:{top}px; width:{d}px; height:{d}px">'
+def face(name: str, d: int, tmp: Path, extra: str = "") -> str:
+    return f'<img src="{char_uri(name, tmp)}" style="width:{d}px; height:{d}px; display:block; {extra}">'
 
 
-def sparkle(x: int, y: int, d: int, color: str = GOLD, rotate: float = 0) -> str:
+def mood_row(tmp: Path) -> str:
+    items = []
+    for i, name in enumerate(ROW):
+        if i == len(ROW) // 2:
+            items.append(f'<div class="now">{face(name, 250, tmp)}</div>')
+        else:
+            items.append(f'<div class="other">{face(name, 180, tmp)}</div>')
+    return f'<div class="row">{"".join(items)}</div>'
+
+
+def weight_card(copy: dict, tmp: Path) -> str:
     return f"""
-<svg class="float" style="left:{x - d // 2}px; top:{y - d // 2}px; width:{d}px; height:{d}px; transform: rotate({rotate}deg)"
-     viewBox="0 0 100 100"><path d="M50 0 C55 38 62 45 100 50 C62 55 55 62 50 100 C45 62 38 55 0 50 C38 45 45 38 50 0Z" fill="{color}"/></svg>"""
+<div class="card weight" style="left:110px; top:380px; width:800px;">
+  <div class="label">{copy['today']}</div>
+  <div class="num">57.8<span class="unit">kg</span></div>
+  <div class="diff">{copy['diff_label']} <b>−0.4kg</b></div>
+  <div class="moodbox">{face('happy', 210, tmp)}</div>
+</div>"""
+
+
+def calendar_card(copy: dict, tmp: Path) -> str:
+    heads = "".join(f'<div class="wk">{w}</div>' for w in copy["week"])
+    cells = []
+    for i, name in enumerate(CAL):
+        day = i + 1
+        inner = face(name, 92, tmp, "margin: 0 auto;") if name else '<div class="dot"></div>'
+        cells.append(f'<div class="cell"><div class="d">{day}</div>{inner}</div>')
+    return f"""
+<div class="card cal" style="left:2930px; top:390px; width:800px;">
+  <div class="label">{copy['month']}</div>
+  <div class="grid">{heads}{"".join(cells)}</div>
+</div>"""
 
 
 def heart(x: int, y: int, d: int, color: str = ROSE, rotate: float = 0) -> str:
@@ -115,110 +147,60 @@ def heart(x: int, y: int, d: int, color: str = ROSE, rotate: float = 0) -> str:
      viewBox="0 0 100 100"><path d="M50 88 C20 66 4 48 4 30 C4 16 15 6 28 6 C38 6 46 12 50 20 C54 12 62 6 72 6 C85 6 96 16 96 30 C96 48 80 66 50 88Z" fill="{color}"/></svg>"""
 
 
-def cloud(x: int, y: int, w: int, opacity: float = 1) -> str:
-    """もやもやの雲。(x, y) は中心"""
-    h = round(w * 0.62)
-    return f"""
-<svg class="float" style="left:{x - w // 2}px; top:{y - h // 2}px; width:{w}px; height:{h}px; opacity:{opacity}"
-     viewBox="0 0 200 124"><path d="M52 112 C24 112 6 94 6 72 C6 50 24 34 46 36 C52 16 72 6 94 8 C116 10 132 22 138 40 C164 36 192 50 194 76 C196 98 176 112 152 112Z"
-     fill="#FFFFFF" stroke="#BFD6DA" stroke-width="7" stroke-linejoin="round"/></svg>"""
-
-
-def smooth_path(points: list[tuple[int, int]]) -> str:
-    """点をなめらかにつなぐ線（Catmull-Rom を3次ベジェに直したもの）"""
-    d = f"M{points[0][0]} {points[0][1]}"
-    for i in range(len(points) - 1):
-        p0 = points[max(i - 1, 0)]
-        p1, p2 = points[i], points[i + 1]
-        p3 = points[min(i + 2, len(points) - 1)]
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-        d += f" C{c1[0]:.0f} {c1[1]:.0f} {c2[0]:.0f} {c2[1]:.0f} {p2[0]} {p2[1]}"
-    return d
-
-
-def graph(copy: dict) -> str:
-    w, h = SIZE
-    line = smooth_path(TREND)
-    area = f"{line} L{TREND[-1][0]} {h + 10} L{TREND[0][0]} {h + 10}Z"
-    dots = "".join(
-        f'<circle cx="{x}" cy="{y}" r="17" fill="#FFFFFF" stroke="{ROSE}" stroke-width="10"/>'
-        for x, y in TREND[1:-1]
-    )
-    return f"""
-<svg class="float" style="left:0; top:0" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-  <path d="{area}" fill="#FBEDE7" opacity="0.75"/>
-  <line x1="0" y1="{BASE}" x2="{w}" y2="{BASE}" stroke="{MINT}" stroke-width="9" stroke-dasharray="4 30" stroke-linecap="round"/>
-  <path d="{line}" fill="none" stroke="{ROSE}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  {dots}
-</svg>
-<div class="usual" style="left:{w // 2}px; top:{BASE + 42}px">{copy['usual']}</div>"""
-
-
 def build_html(copy: dict, tmp: Path) -> str:
     w, h = SIZE
-    cx = w // 2
     safe_w, safe_h = SAFE
     safe_top = (h - safe_h) // 2
-
-    peak_x, peak_y = 640, 900
-    clear_x = 3230
-
     floats = [
-        # 左：雲の下。右へ行くほど雲がうすく小さくなる
-        cloud(560, 215, 520),
-        cloud(940, 320, 300),
-        cloud(1400, 215, 200, 0.75),
-        cloud(1900, 150, 130, 0.45),
-        # 右：はれた空
-        sparkle(2860, 640, 80, rotate=10),
-        sparkle(3620, 620, 96, rotate=-8),
-        sparkle(3500, 330, 60),
-        sparkle(2980, 300, 56, rotate=12),
-        heart(3660, 930, 84, rotate=12),
-        heart(2830, 960, 66, CHEEK, rotate=-10),
-        # 中央の主役のまわり
-        heart(1460, 700, 62, CHEEK, rotate=-12),
-        sparkle(2380, 620, 66, rotate=8),
+        heart(1560, 520, 54, ROSE_SOFT, -12),
+        heart(2300, 470, 44, GOLD, 10),
+        heart(2420, 1160, 50, ROSE_SOFT, 14),
+        heart(1420, 1180, 40, GOLD, -8),
     ]
-
     return f"""<!doctype html>
 <html lang="{copy['lang']}"><head><meta charset="utf-8">
 <style>
-@font-face {{ font-family: 'Zen Maru Gothic'; src: url('{(FONTS / "ZenMaruGothic-Black.ttf").as_uri()}'); font-weight: 900; }}
-@font-face {{ font-family: 'Baloo 2'; src: url('{(FONTS / "Baloo2-ExtraBold.ttf").as_uri()}'); font-weight: 800; }}
 html, body {{ margin: 0; padding: 0; }}
 body {{
   width: {w}px; height: {h}px; overflow: hidden; position: relative;
-  background: linear-gradient(90deg, #E4F2F3 0%, #F4F6F2 26%, rgb{PAPER} 48%, #FFF6E8 100%);
-}}
-.glow {{
-  position: absolute; left: {clear_x - 1000}px; top: -300px; width: 2000px; height: 2000px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(243,202,137,0.42) 0%, rgba(243,202,137,0) 66%);
+  background: rgb{PAPER}; font-family: {FONT}; color: {INK};
 }}
 .float {{ position: absolute; }}
-.pill {{
-  position: absolute; transform: translateX(-50%); white-space: nowrap;
-  padding: 10px 40px; border-radius: 999px; background: #FFFFFF; border: 6px solid #EADDD1;
-  font-family: 'Baloo 2', 'Zen Maru Gothic', sans-serif; font-weight: 800; font-size: 62px; line-height: 1.25;
-  box-shadow: 0 12px 28px rgba(150, 96, 70, 0.12);
+.blob {{ position: absolute; border-radius: 50%; }}
+.card {{
+  position: absolute; background: #FFFFFF; border: 8px solid {LINE}; border-radius: 72px;
+  padding: 56px 64px; box-sizing: border-box; opacity: 0.95;
+  box-shadow: 0 24px 60px rgba(150, 96, 70, 0.08);
 }}
-.chip {{
-  position: absolute; transform: translateX(-50%); white-space: nowrap;
-  padding: 8px 36px; border-radius: 999px; background: {CHEEK}; color: {INK};
-  font-family: 'Zen Maru Gothic', 'Baloo 2', sans-serif; font-weight: 900; font-size: 52px; line-height: 1.35;
+.card .label {{ font-size: 50px; font-weight: 800; color: {INK_SOFT}; text-align: center; }}
+.weight .num {{ font-size: 200px; font-weight: 900; text-align: center; letter-spacing: -4px; line-height: 1.1; margin-top: 10px; }}
+.weight .unit {{ font-size: 70px; font-weight: 800; color: {INK_SOFT}; margin-left: 12px; letter-spacing: 0; }}
+.weight .diff {{ font-size: 54px; font-weight: 700; color: {INK_SOFT}; text-align: center; margin-top: 8px; }}
+.weight .diff b {{ color: {MINT_INK}; font-weight: 900; }}
+.weight .moodbox {{
+  margin: 40px auto 0; width: 100%; height: 260px; border-radius: 48px; background: {ROSE_SOFT};
+  display: flex; align-items: center; justify-content: center;
 }}
-.usual {{
-  position: absolute; transform: translateX(-50%); white-space: nowrap; color: {MINT_INK};
-  font-family: 'Zen Maru Gothic', 'Baloo 2', sans-serif; font-weight: 900; font-size: 50px;
+.grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px 8px; margin-top: 30px; }}
+.wk {{ font-size: 40px; font-weight: 800; color: {INK_SOFT}; text-align: center; }}
+.cell {{ height: 150px; text-align: center; }}
+.cell .d {{ font-size: 38px; font-weight: 800; color: {INK}; }}
+.cell .dot {{ width: 18px; height: 18px; border-radius: 50%; background: {ROSE}; margin: 30px auto 0; }}
+.center {{
+  position: absolute; left: 0; right: 0; top: {safe_top}px; height: {safe_h}px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}}
+.row {{ display: flex; align-items: center; gap: 28px; }}
+.other {{ opacity: 0.9; }}
+.now {{
+  width: 300px; height: 300px; border-radius: 50%; background: {ROSE_SOFT};
+  display: flex; align-items: center; justify-content: center;
 }}
 .headline {{
-  position: absolute; left: 0; right: 0; top: {safe_top + 462}px;
-  text-align: center; white-space: nowrap;
-  font-family: 'Zen Maru Gothic', 'Baloo 2', sans-serif; font-size: {copy['size']}px; font-weight: 900;
-  letter-spacing: 0.03em; color: {INK};
+  margin-top: 36px; white-space: nowrap; font-size: {copy['size']}px; font-weight: 900; letter-spacing: 0.02em;
 }}
-.headline em {{ font-style: normal; color: {UP}; }}
+.headline em {{ font-style: normal; color: {ROSE}; }}
+.sub {{ margin-top: 22px; font-size: 52px; font-weight: 700; color: {INK_SOFT}; white-space: nowrap; }}
 .safe {{
   position: absolute; left: {(w - safe_w) // 2}px; top: {safe_top}px;
   width: {safe_w}px; height: {safe_h}px; outline: 4px dashed rgba(0, 120, 255, 0.7);
@@ -227,16 +209,16 @@ body {{
 body.guide .safe {{ display: block; }}
 </style></head>
 <body>
-<div class="glow"></div>
-{graph(copy)}
+<div class="blob" style="left:-500px; top:-700px; width:1900px; height:1900px; background: radial-gradient(circle, rgba(249,225,220,0.9) 0%, rgba(249,225,220,0) 68%);"></div>
+<div class="blob" style="left:2500px; top:300px; width:2000px; height:2000px; background: radial-gradient(circle, rgba(253,236,210,0.9) 0%, rgba(253,236,210,0) 68%);"></div>
+{weight_card(copy, tmp)}
+{calendar_card(copy, tmp)}
 {''.join(floats)}
-{hamster('trouble', peak_x, peak_y - 8, 500, tmp)}
-<div class="pill" style="left:{peak_x + 310}px; top:{peak_y - 250}px; color:{UP}">+0.6kg</div>
-<div class="chip" style="left:230px; top:1050px">{copy['tag']}</div>
-{hamster('cheer', cx, safe_top + 462, 470, tmp)}
-{hamster('happy', clear_x, BASE - 8, 560, tmp)}
-<div class="pill" style="left:{clear_x}px; top:{BASE - 700}px; color:{MINT_INK}">{copy['cleared']}</div>
-<div class="headline">{copy['headline']}</div>
+<div class="center">
+  {mood_row(tmp)}
+  <div class="headline">{copy['headline']}</div>
+  <div class="sub">{copy['sub']}</div>
+</div>
 <div class="safe"></div>
 <script>if (location.hash === '#guide') document.body.classList.add('guide');</script>
 </body></html>"""

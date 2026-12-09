@@ -19,6 +19,7 @@ struct RootView: View {
     @ObservedObject private var ads = AdService.shared
     @ObservedObject private var lock = AppLock.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         ZStack {
@@ -80,6 +81,30 @@ struct RootView: View {
                     .zIndex(11)
             }
 
+            // きろく：記録する前のメモ・タグ
+            if store.showMemoSheet {
+                Color(hex: 0x2B1C12).opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture { store.showMemoSheet = false }
+                    .transition(.opacity.animation(.cssEase(0.25)))
+                    .zIndex(10)
+                MemoTagSheet()
+                    .transition(.move(edge: .bottom))
+                    .zIndex(11)
+            }
+
+            // ふりかえり › カレンダー：月をえらぶ
+            if store.showMonthPicker {
+                Color(hex: 0x2B1C12).opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture { store.showMonthPicker = false }
+                    .transition(.opacity.animation(.cssEase(0.25)))
+                    .zIndex(10)
+                MonthPickerSheet()
+                    .transition(.move(edge: .bottom))
+                    .zIndex(11)
+            }
+
             // ごほうび（メダル）の一覧
             if store.showBadges {
                 Color(hex: 0x2B1C12).opacity(0.35)
@@ -93,17 +118,7 @@ struct RootView: View {
             }
 
             if store.showWidgetPreview {
-                WidgetPreviewView()
-                    .transition(.opacity.combined(with: .scale(scale: 1.06)))
-                    .zIndex(12)
-            }
-            if store.showLockPreview {
-                LockPreviewView()
-                    .transition(.opacity.combined(with: .scale(scale: 1.04)))
-                    .zIndex(12)
-            }
-            if store.showSiriPreview {
-                SiriPreviewView()
+                DevicePreviewView()
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
                     .zIndex(12)
             }
@@ -148,6 +163,13 @@ struct RootView: View {
             }
             .animation(.cssEase(0.25), value: store.coach)
         }
+        // トラッキング許可（ATT）のダイアログの前の説明
+        .overlay {
+            if ads.showsATTIntro {
+                ATTIntroView().transition(.opacity)
+            }
+        }
+        .animation(.cssEase(0.25), value: ads.showsATTIntro)
         .overlay(alignment: .top) {
             if let message = store.toast {
                 ToastView(message: message)
@@ -156,15 +178,15 @@ struct RootView: View {
                     .allowsHitTesting(false)
             }
         }
-        .animation(.cssEase(0.25), value: store.selectedTab)
+        .animation(.cssEase(0.15), value: store.selectedTab)
         .animation(.slide, value: store.detailDate)
         .animation(.slide, value: store.showBackup)
         .animation(.slide, value: store.showTags)
         .animation(.slide, value: store.editing)
         .animation(.slide, value: store.sharingDate)
         .animation(.slide, value: store.showBadges)
-        .animation(.cssEase(0.3), value: store.showLockPreview)
-        .animation(.cssEase(0.3), value: store.showSiriPreview)
+        .animation(.slide, value: store.showMemoSheet)
+        .animation(.slide, value: store.showMonthPicker)
         .animation(.cssEase(0.3), value: store.showOnboarding)
         .animation(.cssEase(0.3), value: store.showWidgetPreview)
         .animation(.cssEase(0.3), value: store.celebrating)
@@ -173,6 +195,7 @@ struct RootView: View {
             PreviewTour.prepare(store)
             #endif
             if !store.onboarded { store.showOnboarding = true }
+            AdService.shared.noteLaunch(onboarded: store.onboarded)
             AppLock.shared.attach()
         }
         #if DEBUG
@@ -181,6 +204,24 @@ struct RootView: View {
         // 広告の同意の確認（UMP・ATT）と SDK の初期化は、はじめの設定とホームの案内が済んでから1回だけ
         .task(id: canStartAds) {
             if canStartAds { AdService.shared.start() }
+        }
+        // 全画面広告：ひと区切りついたところだけ（シェアカード・日の詳細を閉じた・ふりかえりから別のタブへ）。
+        // 記録した直後には出さない。上限（3分・1日2回）と、記録が3日分たまるまで出さないのは AdService 側
+        .onChange(of: store.sharingDate) { old, new in
+            if old != nil, new == nil { scheduleAd(.share) }
+        }
+        .onChange(of: store.detailDate) { old, new in
+            if old != nil, new == nil { scheduleAd(.dayDetail) }
+        }
+        .onChange(of: store.selectedTab) { old, new in
+            if old == .graph, new != .graph { scheduleAd(.leaveGraph) }
+        }
+        // アプリ起動広告：きょうの記録が済んだ日に、背景から戻ってきたとき（条件は AdService 側）
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            AdService.shared.scheduleAppOpen(records: store.entries.count, todayRecorded: store.isTodayRecorded) {
+                canShowAd && !store.openedForRecordRecently
+            }
         }
         // タブを開いたとき（はじめの設定や、ほかの画面が閉じたあと）に、まだ見ていない案内を出す
         .task(id: coachTrigger) {
@@ -194,8 +235,30 @@ struct RootView: View {
 
     // MARK: - はじめての案内
 
+    /// 広告（同意の確認・トラッキング許可・SDK の初期化）を始めてよいか。
+    /// はじめての起動では、はじめの設定と案内が済み、1回目の記録をつけるまで待つ（2回目の起動からは記録がなくても）。
+    /// アプリのことが分かる前にトラッキング許可を聞くと、許可してもらいにくいため
     private var canStartAds: Bool {
         store.onboarded && !store.showOnboarding && store.coach == nil && !Onboarding.needs(.home) && !lock.isLocked
+            && store.editing == nil && store.recordPop == nil
+            && (!store.entries.isEmpty || AdService.shared.isReturningUser)
+    }
+
+    /// 全画面広告を出す予約。少し待ってから、出してよい状態か見なおす（タブの移動は、そのタブにいるままか）
+    private func scheduleAd(_ placement: AdService.Placement) {
+        let tab = store.selectedTab
+        AdService.shared.scheduleInterstitial(placement, records: store.entries.count) {
+            canShowAd && (placement != .leaveGraph || store.selectedTab == tab)
+        }
+    }
+
+    /// 全画面広告を出してよいか。ほかの画面・シート・お祝い・記録の演出・案内（これから出るものも）が出ていない
+    private var canShowAd: Bool {
+        store.onboarded && !store.showOnboarding && store.editing == nil && store.detailDate == nil
+            && store.celebrating == nil && !store.celebrationPending && store.recordPop == nil
+            && !store.showWidgetPreview && store.coach == nil && store.sharingDate == nil
+            && !store.showBadges && !store.showMemoSheet && !store.showMonthPicker
+            && !Onboarding.needs(store.selectedTab.coachKind)
     }
 
     /// これが変わるたびに、案内を出せるか見なおす
@@ -207,21 +270,21 @@ struct RootView: View {
     private var canShowCoach: Bool {
         store.onboarded && !store.showOnboarding && store.editing == nil && store.detailDate == nil
             && store.celebrating == nil && !store.showWidgetPreview && !store.showBackup && !store.showTags && store.coach == nil
-            && store.sharingDate == nil && !store.showBadges && !store.showLockPreview && !store.showSiriPreview
+            && store.sharingDate == nil && !store.showBadges && !store.showMemoSheet && !store.showMonthPicker
     }
 
     /// 各タブの案内。画面に見えていない部品のページは飛ばす
     private static var coachPages: [Onboarding.Kind: [CoachPage]] {
         [
             .home: [
-                CoachPage(target: "home.hero", text: L("体重の変化に合わせて、キャラの表情が変わるよ。タップするとおしゃべりするよ。")),
-                CoachPage(target: "home.record", text: L("毎朝ここに体重を入れて「きろくする」をおしてね。タグで、その日のことも残せるよ。")),
-                CoachPage(target: "home.streak", text: L("毎日つづけると、ここの日数がふえていくよ。押すと、もらったメダルが見られるよ。"), radius: nil),
-                CoachPage(target: "tabbar", text: AppTab.charaHidden ? L("グラフ・せっていは、ここから見られるよ。") : L("グラフ・キャラ・せっていは、ここから見られるよ。"), radius: 0),
+                CoachPage(target: "home.record", text: L("毎朝、目盛りを左右にすべらせて体重を合わせてね。−／＋や、数字をタップして打ちこむこともできるよ。")),
+                CoachPage(target: "home.memo", text: L("飲み会・運動したなどのタグや、ひとことメモもつけられるよ。")),
+                CoachPage(target: "home.streak", text: L("毎日つづけると、ここの日数がふえていくよ。"), radius: nil),
+                CoachPage(target: "tabbar", text: L("ふりかえり・せっていは、ここから見られるよ。"), radius: 0),
             ],
             .graph: [
-                CoachPage(target: "graph.chart", text: L("1週・1か月・3か月で、体重のうつりかわりを見られるよ。グレーの線は7日平均だよ。")),
-                CoachPage(target: "graph.stats", text: L("期間の平均や、いちばん軽い日・重い日がひとめでわかるよ。"), radius: 22),
+                CoachPage(target: "graph.chart", text: L("1週・1か月・3か月で、体重のうつりかわりを見られるよ。グラフをなぞると、その日の記録が出るよ。")),
+                CoachPage(target: "graph.seg", text: L("カレンダーに切りかえると、日ごとの記録が見られるよ。"), radius: 16),
             ],
             .chara: [
                 CoachPage(target: "chara.room", text: L("キャラに名前をつけてあげてね。タップするとおしゃべりするよ。")),
@@ -229,7 +292,7 @@ struct RootView: View {
             ],
             .settings: [
                 CoachPage(target: "settings.body", text: L("身長ともくひょう体重は、ここでいつでも変えられるよ。"), radius: 22),
-                CoachPage(target: "settings.judge", text: L("キャラが表情を決めるときの、くらべかたを変えられるよ。"), radius: 22),
+                CoachPage(target: "settings.judge", text: L("キャラに名前をつけてあげてね。ウィジェットにも出るよ。"), radius: 22),
             ],
         ]
     }
@@ -256,8 +319,8 @@ struct TabBar: View {
             // 広告はタブバーの上。届かなければ高さ 0 になって消える（審査が通るまでは出ない）
             AdBannerView()
             HStack(spacing: 0) {
-                item(.home, L("ホーム"), TabIcon.home)
-                item(.graph, L("グラフ"), TabIcon.graph)
+                item(.home, L("きろく"), TabIcon.home)
+                item(.graph, L("ふりかえり"), TabIcon.graph, dot: store.watches.active != nil)
                 if !AppTab.charaHidden { item(.chara, L("キャラ"), TabIcon.chara) }
                 item(.settings, L("せってい"), TabIcon.settings)
             }
@@ -276,24 +339,21 @@ struct TabBar: View {
         .ignoresSafeArea(.keyboard)
     }
 
-    private func item(_ tab: AppTab, _ label: String, _ icon: TabIcon) -> some View {
+    /// - Parameter dot: アイコンの右上の赤い点（ふりかえり：もどるまで見守っているあいだ）
+    private func item(_ tab: AppTab, _ label: String, _ icon: TabIcon, dot: Bool = false) -> some View {
         let on = store.selectedTab == tab
         return Button {
-            let switched = store.selectedTab != tab
             store.detailDate = nil
             store.showBackup = false
             store.showTags = false
             store.selectedTab = tab
-            // 何回か記録したあとの、つぎのタブ切りかえで全画面広告。いま開いているタブを押しなおしたときは出さない。
-            // お祝い（出る直前も）・シート・案内と重なるとき、切りかえた先でこれから案内が出るときは見送る
-            guard switched else { return }
-            let busy = store.celebrating != nil || store.celebrationPending || store.editing != nil || store.sharingDate != nil
-                || store.showBadges                || store.coach != nil || Onboarding.needs(tab.coachKind)
-            AdService.shared.showInterstitialIfDue(isBusy: busy)
         } label: {
             VStack(spacing: 2) {
                 icon.stroke(style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
                     .frame(width: 26, height: 26)
+                    .overlay(alignment: .topTrailing) {
+                        if dot { Circle().fill(Palette.rose).frame(width: 7, height: 7).offset(x: 4, y: -1) }
+                    }
                 Text(label).font(.ui(10))
             }
             .foregroundStyle(on ? Palette.ink : Palette.inkFaint)

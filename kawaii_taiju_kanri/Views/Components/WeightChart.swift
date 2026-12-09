@@ -35,6 +35,9 @@ private struct ChartDrawing {
     var empty = false
     /// 記録はあるが、この期間にないだけ
     var hasAnyEntry = false
+    /// なぞったときに選べる点（日付と座標）
+    var points: [(date: Date, at: CGPoint)] = []
+    var plotTop: CGFloat = 0
 }
 
 /// ホーム（14日）・グラフ（7/30/90日）の推移グラフ（drawChart）
@@ -42,11 +45,96 @@ struct WeightChart: View {
     let range: Int
     let height: CGFloat
     var showAverage = false
+    /// なぞると、その日の記録を吹き出しで出す。吹き出しを押すと onOpen（日の詳細へ）
+    var onOpen: ((Date) -> Void)?
 
     @EnvironmentObject private var store: WeightStore
+    @State private var picked: Date?
+    /// グラフの位置（画面全体の座標）。外をタップしたかを見る
+    @State private var frame: CGRect = .zero
+    /// 吹き出しの幅（グラフの左右からはみ出さないように、はかってからおく）
+    @State private var tipWidth: CGFloat = 150
 
     var body: some View {
-        ChartCanvas(drawing: drawing)
+        let d = drawing
+        ChartCanvas(drawing: d, picked: d.points.first { $0.date == picked }?.at)
+            .overlay {
+                if onOpen != nil && !d.empty { scrubLayer(d) }
+            }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+            // 吹き出しは指をはなしても残す（「くわしく ›」を押せるように）。グラフの外をタップしたら消す
+            .background {
+                if picked != nil {
+                    TapOutsideWatcher { at in
+                        if !frame.contains(at) { picked = nil }
+                    }
+                }
+            }
+            .onChange(of: range) { _, _ in picked = nil }
+            .onDisappear { picked = nil }
+    }
+
+    /// なぞる・タップで点をえらび、吹き出しを出す
+    private func scrubLayer(_ d: ChartDrawing) -> some View {
+        GeometryReader { geo in
+            let s = geo.size.width / 320
+            ZStack(alignment: .topLeading) {
+                // 横になぞると点をえらぶ。縦に動かしたときは画面のスクロールにまかせる
+                // （SwiftUI の DragGesture だと、グラフの上から縦にスクロールできなくなるため）
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(coordinateSpace: .local) { at in pick(at: at.x / s, in: d, toggle: true) }
+                    .gesture(SideScrub { x in pick(at: x / s, in: d) })
+                if let p = d.points.first(where: { $0.date == picked }) {
+                    // 点の上に、吹き出しの下のはしを合わせる（左右は、はみ出さないところまで）
+                    Color.clear.frame(width: 1, height: 1)
+                        .overlay(alignment: .bottom) {
+                            // グラフの幅までに収める（長いときは1行目を「…」で切る）。吹き出しは中身の幅だけ
+                            tooltip(p.date)
+                                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { tipWidth = $0 }
+                                .frame(width: geo.size.width - 8, alignment: .center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.bottom, 10)
+                        }
+                        .position(x: min(geo.size.width - tipWidth / 2 - 4, max(tipWidth / 2 + 4, p.at.x * s)), y: max(52, p.at.y * s))
+                }
+            }
+        }
+    }
+
+    /// - Parameter toggle: タップのとき。吹き出しが出ている点をもう一度押したら消す
+    private func pick(at x: CGFloat, in d: ChartDrawing, toggle: Bool = false) {
+        guard let near = d.points.min(by: { abs($0.at.x - x) < abs($1.at.x - x) }) else { return }
+        if toggle && picked == near.date {
+            picked = nil
+        } else if picked != near.date {
+            picked = near.date
+            UISelectionFeedbackGenerator().selectionChanged()
+        }
+    }
+
+    private func tooltip(_ date: Date) -> some View {
+        let e = store.entries[date]
+        let tags = (e?.tags ?? []).map { L($0) } + (store.isTreat(date) ? [L("ごほうびの日")] : [])
+        return Button {
+            guard !store.justPeeked else { return }
+            onOpen?(date)
+        } label: {
+            VStack(spacing: 1) {
+                Text(([Fmt.dayTitle(date)] + tags).joined(separator: L(" ・ "))).font(.ui(10.5))
+                    .lineLimit(1).truncationMode(.tail)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("\(Text(e.map { Fmt.kg($0.weight) } ?? "—").font(.num(15, .bold)))\(Text("kg").font(.ui(10)))")
+                        .hiddenNumber(peek: false)
+                    Text(L("くわしく ›")).font(.ui(10.5, .black)).foregroundStyle(Palette.cheek)
+                }
+            }
+            .foregroundStyle(Palette.onInk)
+            .padding(.vertical, 5).padding(.horizontal, 10)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Palette.ink))
+        }
+        .buttonStyle(.plain)
+        .peekNumbers()
     }
 
     private var drawing: ChartDrawing {
@@ -89,6 +177,8 @@ struct WeightChart: View {
         d.goalY = y(goal)
         d.labels.append(.init(text: hide ? goalLabel : LF("もくひょう %@", Fmt.kg(goal)), at: CGPoint(x: W - R, y: y(goal) - 6), anchor: 1, color: Palette.mintInk))
         d.line = pts.map { CGPoint(x: x($0.i), y: y($0.w)) }
+        d.points = pts.map { ($0.date, CGPoint(x: x($0.i), y: y($0.w))) }
+        d.plotTop = T
         d.areaBottom = H - B
         d.lineWidth = range > 40 ? 2.4 : 3
         if showAverage {
@@ -157,6 +247,8 @@ struct WeekChart: View {
 /// viewBox 320×H の座標で描いて、横幅いっぱいに拡大する
 private struct ChartCanvas: View {
     let drawing: ChartDrawing
+    /// なぞってえらんだ点（縦の点線と白い丸を描く）
+    var picked: CGPoint?
 
     var body: some View {
         let d = drawing
@@ -203,6 +295,13 @@ private struct ChartCanvas: View {
                 ctx.stroke(circle, with: .color(.white), lineWidth: 2.5)
             }
             for l in d.labels { draw(&ctx, l) }
+            if let p = picked {
+                ctx.stroke(Path { q in q.move(to: CGPoint(x: p.x, y: d.plotTop)); q.addLine(to: CGPoint(x: p.x, y: d.areaBottom)) },
+                           with: .color(Palette.ink), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                let c = Path(ellipseIn: CGRect(x: p.x - 5.5, y: p.y - 5.5, width: 11, height: 11))
+                ctx.fill(c, with: .color(.white))
+                ctx.stroke(c, with: .color(Palette.ink), lineWidth: 2)
+            }
         }
         .aspectRatio(320 / d.H, contentMode: .fit)
         .frame(maxWidth: .infinity)
@@ -235,5 +334,80 @@ private struct ChartCanvas: View {
             : (L("きろくがたまると、ここにグラフが出るよ"), L("まずは1日目をきろくしてみよう"))
         draw(&ctx, .init(text: title, at: CGPoint(x: 160, y: d.H / 2 - 4), anchor: 0, size: 13, weight: .bold, ui: true))
         draw(&ctx, .init(text: sub, at: CGPoint(x: 160, y: d.H / 2 + 16), anchor: 0, size: 11, weight: .bold, color: Color(hex: 0xB5A193), ui: true))
+    }
+}
+
+/// 横に動かしはじめたときだけ始まるなぞり（縦の動きはスクロールのほうへ回す）
+private struct SideScrub: UIGestureRecognizerRepresentable {
+    let onMove: (CGFloat) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let g = UIPanGestureRecognizer()
+        g.delegate = context.coordinator
+        return g
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        /// 横向きの動きのときだけ始める
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let pan = g as? UIPanGestureRecognizer else { return true }
+            let v = pan.velocity(in: pan.view)
+            return abs(v.x) > abs(v.y)
+        }
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        switch recognizer.state {
+        case .began, .changed: onMove(context.converter.localLocation.x)
+        default: break
+        }
+    }
+}
+
+/// 画面のどこかをタップしたら知らせる（窓に、ほかの操作をじゃましないタップを付ける）
+private struct TapOutsideWatcher: UIViewRepresentable {
+    let onTap: (CGPoint) -> Void
+
+    func makeUIView(context: Context) -> WatcherView {
+        let v = WatcherView()
+        v.isUserInteractionEnabled = false
+        v.onTap = onTap
+        return v
+    }
+
+    func updateUIView(_ v: WatcherView, context: Context) { v.onTap = onTap }
+
+    static func dismantleUIView(_ v: WatcherView, coordinator: ()) { v.detach() }
+
+    final class WatcherView: UIView, UIGestureRecognizerDelegate {
+        var onTap: ((CGPoint) -> Void)?
+        private var tap: UITapGestureRecognizer?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            detach()
+            guard let window else { return }
+            let g = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
+            // ボタンやスクロールはそのまま効かせる
+            g.cancelsTouchesInView = false
+            g.delaysTouchesBegan = false
+            g.delaysTouchesEnded = false
+            g.delegate = self
+            window.addGestureRecognizer(g)
+            tap = g
+        }
+
+        func detach() {
+            if let tap { tap.view?.removeGestureRecognizer(tap) }
+            tap = nil
+        }
+
+        @objc private func tapped(_ g: UITapGestureRecognizer) {
+            onTap?(g.location(in: g.view))
+        }
+
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }

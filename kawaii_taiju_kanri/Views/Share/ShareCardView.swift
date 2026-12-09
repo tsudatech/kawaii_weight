@@ -26,7 +26,6 @@ struct ShareCardData {
     var date: Date
     // この日
     var mood: Mood = .good
-    var line = ""
     var streak = 0
     var weight: Double?
     var diff: Double?
@@ -55,19 +54,18 @@ extension WeightStore {
             let face = dayFace(date)
             let mood = face?.mood ?? .good
             d.mood = mood
-            d.line = (date == .today ? todayState.line : face?.line) ?? mood.lines[0]
             d.weight = entries[date]?.weight
             d.diff = judge(date)?.diff
-            d.diffLabel = settings.judge == .trend ? L("7日平均から") : L("まえの日から")
+            d.diffLabel = settings.judgeMode == .trend ? L("7日平均から") : L("まえの日から")
             d.recordCount = sortedDates.filter { $0 <= date }.count
-            if settings.game {
+            if settings.guessOn {
                 d.guessHit = guessResult(date)?.hit == true
                 d.guessLevel = guessStats.level
             }
         case .week:
             let days = (0..<7).reversed().map { date.adding(days: -$0) }
             d.days = days.map { ShareCardData.DayFaceItem(date: $0, mood: entries[$0] == nil ? nil : mood(for: $0), weight: entries[$0]?.weight) }
-            if settings.game {
+            if settings.guessOn {
                 d.guessHits = days.filter { guessResult($0)?.hit == true }.count
             }
         }
@@ -98,7 +96,7 @@ struct ShareCardView: View {
                 .overlay(RoundedRectangle(cornerRadius: 64).strokeBorder(ink.opacity(0.12), lineWidth: 6))
                 .place(60, 60, 960, 1230)
             if data.kind == .day { dayCard } else { weekCard }
-            Text(LF("%1$@ ・ #%2$@", L("たいかん！"), L("たいかん")))
+            Text(LF("%1$@ ・ #%2$@", L("体重かんり"), L("体重かんり:ハッシュタグ")))
                 .font(.ui(28))
                 .foregroundStyle(Color(hex: 0xB5A193))
                 .frame(maxWidth: .infinity)
@@ -110,12 +108,8 @@ struct ShareCardView: View {
     // MARK: - この日
 
     private var dayCard: some View {
-        // ふきだしが2行になっても、下の統計がフッターにかからない配置（デモから縦を少しつめた）
-        let lines = BalancedText.balanced(data.line).split(separator: "\n").count
-        let oneLine = data.line.count <= 18
-        let bubbleH: CGFloat = oneLine ? 104 : (lines > 1 ? 152 : 104)
-        let bubbleY: CGFloat = 866
-        let statY = bubbleY + bubbleH + 30
+        // セリフ（ふきだし）はなし。顔ときぶんの名前を大きく
+        let statY: CGFloat = 966
         let col = deltaColor(data.diff)
         return ZStack(alignment: .topLeading) {
             Text(Fmt.dayTitle(data.date)).font(.ui(46, .black)).foregroundStyle(ink).lineLimit(1).place(120, 110, 620, 70, .leading)
@@ -123,9 +117,9 @@ struct ShareCardView: View {
             RoundedRectangle(cornerRadius: 52)
                 .fill(LinearGradient(colors: [Palette.heroTop, Palette.heroBottom], startPoint: .top, endPoint: .bottom))
                 .overlay(RoundedRectangle(cornerRadius: 52).strokeBorder(Palette.heroBorder, lineWidth: 4))
-                .place(120, 196, 840, 640)
-            Image(data.mood.largeAsset).resizable().scaledToFit().place(280, 214, 520, 520)
-            Text(data.mood.label).font(.ui(40, .black)).foregroundStyle(ink).frame(maxWidth: .infinity).place(120, 748, 840, 64)
+                .place(120, 196, 840, 730)
+            Image(data.mood.largeAsset).resizable().scaledToFit().place(250, 216, 580, 580)
+            Text(LF("きぶん：%@", data.mood.label)).font(.ui(44, .black)).foregroundStyle(ink).frame(maxWidth: .infinity).place(120, 818, 840, 72)
             if data.guessHit {
                 VStack(spacing: 0) {
                     Text(L("よそう")).font(.ui(30, .black))
@@ -138,19 +132,6 @@ struct ShareCardView: View {
                 .rotationEffect(.radians(-0.18))
                 .place(768, 238, 184, 184)
             }
-            // ふきだし
-            RoundedRectangle(cornerRadius: 40).fill(.white)
-                .overlay(RoundedRectangle(cornerRadius: 40).strokeBorder(ink, lineWidth: 5))
-                .place(120, bubbleY, 840, bubbleH)
-            BubbleTail().fill(.white).place(505, bubbleY - 37, 70, 42)
-            BubbleTail().stroke(ink, style: StrokeStyle(lineWidth: 5, lineJoin: .round)).place(505, bubbleY - 37, 70, 39)
-            Text(lines > 1 && !oneLine ? BalancedText.balanced(data.line) : data.line)
-                .font(.ui(40, .black))
-                .foregroundStyle(ink)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .place(150, bubbleY + 6, 780, bubbleH - 12)
             // 統計
             if data.showNumbers {
                 stat(L("この日の体重"), data.weight.map { "\(Fmt.kg($0))kg" } ?? "—", num: true).place(120, statY, 266, 150)

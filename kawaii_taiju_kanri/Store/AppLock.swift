@@ -171,7 +171,7 @@ struct AppLockScreen: View {
         ZStack {
             Palette.paper.ignoresSafeArea()
             VStack(spacing: 0) {
-                Image("lg_sleepy").resizable().scaledToFit()
+                Image(Mood.cozy.largeAsset).resizable().scaledToFit()
                     .frame(width: 130, height: 130)
                     .frame(width: 170, height: 170)
                     .background(Circle().fill(Palette.faceBG))
